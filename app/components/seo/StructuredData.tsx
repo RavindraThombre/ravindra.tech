@@ -1,5 +1,5 @@
 export default function StructuredData() {
-  const structuredData = {
+  const schema = {
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -7,31 +7,26 @@ export default function StructuredData() {
         "@id": "https://ravindra.tech/#person",
         name: "Ravindra Thombre",
         url: "https://ravindra.tech",
-        jobTitle: "Full-Stack Developer",
+        jobTitle: "Full-Stack Software Developer",
         description:
-          "Full-Stack Developer specializing in modern web applications, backend systems, and digital products.",
+          "Full-Stack Developer specializing in React, Next.js, Node.js, TypeScript, PostgreSQL, Java and Spring Boot.",
         knowsAbout: [
           "React",
           "Next.js",
-          "TypeScript",
-          "JavaScript",
           "Node.js",
-          "Express.js",
+          "TypeScript",
           "PostgreSQL",
           "Java",
           "Spring Boot",
           "Microservices",
-        ],
-        sameAs: [
-          "https://github.com/your-username",
-          "https://www.linkedin.com/in/your-profile/",
+          "Software Engineering",
         ],
       },
       {
         "@type": "WebSite",
         "@id": "https://ravindra.tech/#website",
-        name: "Ravindra.Tech",
         url: "https://ravindra.tech",
+        name: "Ravindra Thombre",
         publisher: {
           "@id": "https://ravindra.tech/#person",
         },
@@ -43,7 +38,7 @@ export default function StructuredData() {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
       }}
     />
   );

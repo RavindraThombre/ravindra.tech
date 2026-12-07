@@ -11,22 +11,25 @@ export const metadata: Metadata = {
   },
 
   description:
-    "Ravindra Thombre is a Full-Stack Developer specializing in React, Next.js, Node.js, TypeScript, PostgreSQL, and scalable software solutions.",
+    "Ravindra Thombre is a Full-Stack Software Developer specializing in React, Next.js, Node.js, TypeScript, PostgreSQL, Java, Spring Boot, and scalable web applications.",
 
-  applicationName: "Ravindra.Tech",
+  applicationName: "Ravindra Thombre Portfolio",
 
   keywords: [
     "Ravindra Thombre",
+    "Ravindra Thombre Developer",
+    "Ravindra Thombre Portfolio",
     "Full Stack Developer",
     "Software Engineer",
     "React Developer",
     "Next.js Developer",
     "Node.js Developer",
     "TypeScript Developer",
-    "PostgreSQL",
-    "Java Spring Boot",
-    "Software Development",
-    "Portfolio",
+    "PostgreSQL Developer",
+    "Java Developer",
+    "Spring Boot Developer",
+    "Microservices",
+    "Web Application Developer",
   ],
 
   authors: [{ name: "Ravindra Thombre" }],
@@ -34,23 +37,23 @@ export const metadata: Metadata = {
   publisher: "Ravindra Thombre",
 
   alternates: {
-    canonical: "/",
+    canonical: "https://ravindra.tech",
   },
 
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: "https://ravindra.tech",
-    siteName: "Ravindra.Tech",
-    title: "Ravindra Thombre | Full-Stack Developer",
+    siteName: "Ravindra Thombre Portfolio",
+    title: "Ravindra Thombre | Full-Stack Software Developer",
     description:
-      "Explore my software development projects, technical skills, and personal products.",
+      "Explore Ravindra Thombre's portfolio, software development experience, technical skills, and projects.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Ravindra Thombre - Full-Stack Developer",
+        alt: "Ravindra Thombre - Full-Stack Software Developer",
       },
     ],
   },
@@ -59,7 +62,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ravindra Thombre | Full-Stack Developer",
     description:
-      "Full-Stack Developer building modern web applications and digital products.",
+      "Full-Stack Developer building modern web applications and scalable digital products.",
     images: ["/og-image.png"],
   },
 
@@ -76,7 +79,7 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/favicon.ico",
+    icon: "/favicon.svg",
     apple: "/apple-icon.png",
   },
 };
