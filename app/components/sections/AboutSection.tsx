@@ -82,22 +82,16 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      className="relative isolate scroll-mt-24 overflow-hidden
-      py-20 sm:py-24 lg:py-28"
+      className="relative isolate scroll-mt-24 overflow-hidden py-12 sm:py-16 lg:py-20"
     >
       {/* Background accents */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-20
-        -z-10 h-80 w-80 rounded-full bg-violet-500/[0.07]
-        blur-[110px]"
+        className="pointer-events-none absolute -left-40 top-20 -z-10 h-80 w-80 rounded-full bg-violet-500/[0.07] blur-[110px]"
       />
-
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40
-        bottom-0 -z-10 h-80 w-80 rounded-full
-        bg-cyan-500/[0.06] blur-[110px]"
+        className="pointer-events-none absolute -right-40 bottom-10 -z-10 h-80 w-80 rounded-full bg-cyan-500/[0.06] blur-[110px]"
       />
 
       <div className="container-width mx-auto">
@@ -107,176 +101,141 @@ export default function AboutSection() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="mb-14 max-w-3xl space-y-5 sm:mb-16"
+          className="mb-10 max-w-3xl space-y-4 sm:mb-12"
         >
           <motion.div variants={itemVariants}>
-            <span
-              className="inline-flex items-center gap-2
-            rounded-full border border-violet-500/20
-            bg-violet-500/10 px-4 py-2 text-xs
-            font-bold uppercase tracking-[0.16em]
-            text-violet-500"
-            >
-              <Sparkles size={14} />
+            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-violet-500">
+              <Sparkles size={13} />
               About Me
             </span>
           </motion.div>
 
           <motion.h2
             variants={itemVariants}
-            className="text-3xl font-extrabold leading-tight
-            tracking-tight text-[var(--foreground)]
-            sm:text-4xl lg:text-[2.8rem]"
+            className="text-3xl font-extrabold leading-tight tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-5xl"
           >
-            Building Technology.
+            Turning ideas into
             <br className="hidden sm:block" />
-            <span className="gradient-text">Creating Impact.</span>
+            <span className="gradient-text"> digital experiences.</span>
           </motion.h2>
 
           <motion.p
             variants={itemVariants}
-            className="max-w-2xl text-sm leading-8
-            text-[var(--muted)] sm:text-base"
+            className="max-w-2xl text-sm leading-7 text-[var(--muted)] sm:text-base"
           >
-            I&apos;m Ravindra Thombre, a Full-Stack Software Developer
-            passionate about engineering modern applications, solving complex
-            business problems and building meaningful digital products.
+            I&apos;m Ravindra Thombre, a Full-Stack Developer focused on
+            building modern web applications, scalable backend systems, and
+            digital products that solve real-world problems.
           </motion.p>
         </motion.div>
 
-        {/* Main content */}
-        <div
-          className="grid items-start gap-10
-        lg:grid-cols-[1fr_0.85fr] lg:gap-14"
-        >
-          {/* LEFT: Developer introduction */}
+        {/* Main layout */}
+        <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+          {/* Left column */}
           <motion.div
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
-            className="space-y-8"
+            className="space-y-6"
           >
             {/* Introduction card */}
             <motion.div
               variants={itemVariants}
-              className="relative overflow-hidden rounded-3xl
-              border border-[var(--border)]
-              bg-[var(--surface)] p-6 shadow-sm
-              sm:p-8"
+              className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-all duration-300 hover:border-violet-500/30 sm:p-8"
             >
               <div
                 aria-hidden="true"
-                className="absolute -right-16 -top-16
-                h-48 w-48 rounded-full
-                bg-violet-500/10 blur-3xl"
+                className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-violet-500/10 blur-3xl"
               />
 
-              <div className="relative space-y-5">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="flex h-11 w-11 items-center
-                  justify-center rounded-xl bg-violet-500/10
-                  text-violet-500"
-                  >
-                    <Terminal size={22} />
+              <div className="relative">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500">
+                    <Terminal size={21} />
                   </div>
 
                   <div>
-                    <p
-                      className="text-sm font-bold
-                    text-[var(--foreground)]"
-                    >
-                      My Development Journey
-                    </p>
+                    <h3 className="text-sm font-bold text-[var(--foreground)]">
+                      A little about my journey
+                    </h3>
                     <p className="text-xs text-[var(--muted)]">
-                      Engineering with purpose
+                      Building with curiosity and purpose
                     </p>
                   </div>
                 </div>
 
-                <div
-                  className="space-y-4 text-sm leading-8
-                text-[var(--muted)] sm:text-[15px]"
-                >
+                <div className="space-y-4 text-sm leading-7 text-[var(--muted)]">
                   <p>
-                    My development journey revolves around building end-to-end
-                    software solutions, combining modern frontend technologies
-                    with backend engineering and database design.
+                    I enjoy developing complete software solutions, from
+                    intuitive user interfaces to reliable backend services and
+                    database architecture.
                   </p>
 
                   <p>
-                    I work with React, Next.js and TypeScript to develop
-                    intuitive user experiences, alongside Node.js, Express, Java
-                    and Spring Boot for backend services and API development.
+                    My primary technologies include React, Next.js, TypeScript,
+                    Node.js, Express, and PostgreSQL. I focus on writing
+                    maintainable code and building applications that can grow
+                    with business needs.
                   </p>
 
                   <p>
-                    I also work on configurable systems, complex business
-                    workflows, document management platforms and educational
+                    My experience includes configurable systems, business
+                    workflows, document management platforms, and educational
                     applications.
                   </p>
 
                   <p>
-                    Beyond my professional work, I enjoy exploring new product
-                    ideas and developing independent projects that solve
-                    real-world problems.
+                    I also build independent products and explore ideas that
+                    turn practical problems into useful digital experiences.
                   </p>
                 </div>
 
                 <a
                   href="#projects"
-                  className="group inline-flex items-center gap-2
-                  pt-2 text-sm font-bold text-violet-500
-                  transition-colors hover:text-indigo-500"
+                  className="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-violet-500 transition-colors hover:text-indigo-500"
                 >
-                  Explore My Projects
+                  Explore my work
                   <ArrowUpRight
                     size={17}
-                    className="transition-transform
-                    group-hover:-translate-y-1
-                    group-hover:translate-x-1"
+                    className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
                   />
                 </a>
               </div>
             </motion.div>
 
             {/* Technology stack */}
-            <motion.div variants={itemVariants} className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Braces size={18} className="text-violet-500" />
-                <h3
-                  className="text-sm font-bold
-                text-[var(--foreground)]"
-                >
-                  Technologies I Work With
-                </h3>
-                <span className="h-px flex-1 bg-[var(--border)]" />
+            <motion.div
+              variants={itemVariants}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+            >
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-500">
+                  <Braces size={19} />
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-bold text-[var(--foreground)]">
+                    My Tech Stack
+                  </h3>
+                  <p className="text-xs text-[var(--muted)]">
+                    Tools I use to build solutions
+                  </p>
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2">
                 {technologies.map((tech, index) => (
                   <motion.span
                     key={tech}
-                    initial={
-                      shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }
-                    }
-                    whileInView={{ opacity: 1, scale: 1 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{
-                      delay: shouldReduceMotion ? 0 : index * 0.06,
+                      delay: shouldReduceMotion ? 0 : index * 0.04,
                     }}
-                    whileHover={
-                      shouldReduceMotion ? {} : { y: -3, scale: 1.04 }
-                    }
-                    className="cursor-default rounded-lg
-                    border border-[var(--border)]
-                    bg-[var(--surface)] px-3.5 py-2
-                    text-xs font-semibold
-                    text-[var(--foreground)]
-                    shadow-sm transition-colors
-                    hover:border-violet-500/50
-                    hover:text-violet-500"
+                    whileHover={shouldReduceMotion ? {} : { y: -3 }}
+                    className="cursor-default rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-all hover:border-violet-500/50 hover:text-violet-500"
                   >
                     {tech}
                   </motion.span>
@@ -285,163 +244,98 @@ export default function AboutSection() {
             </motion.div>
           </motion.div>
 
-          {/* RIGHT: Development highlights */}
+          {/* Right column */}
           <div className="space-y-5">
-            {/* Panel heading */}
+            {/* Expertise heading */}
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="flex items-center justify-between"
+              transition={{ duration: 0.4 }}
+              className="flex items-end justify-between"
             >
               <div>
-                <p
-                  className="text-xs font-bold uppercase
-                tracking-[0.16em] text-violet-500"
-                >
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-violet-500">
                   What I Do
                 </p>
-                <h3
-                  className="mt-2 text-xl font-bold
-                text-[var(--foreground)]"
-                >
-                  My Expertise
+                <h3 className="mt-1 text-xl font-bold text-[var(--foreground)] sm:text-2xl">
+                  Areas of Expertise
                 </h3>
               </div>
 
-              <span
-                className="rounded-lg border
-              border-[var(--border)] bg-[var(--surface)]
-              px-3 py-2 text-xs font-semibold
-              text-[var(--muted)]"
-              >
+              <span className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--muted)]">
                 03 Focus Areas
               </span>
             </motion.div>
 
-            {/* Highlight cards */}
-            {highlights.map((item, index) => {
-              const Icon = item.icon;
+            {/* Expertise cards */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {highlights.map((item, index) => {
+                const Icon = item.icon;
 
-              return (
-                <motion.div
-                  key={item.title}
-                  initial={shouldReduceMotion ? false : { opacity: 0, x: 25 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: shouldReduceMotion ? 0 : index * 0.12,
-                  }}
-                  whileHover={shouldReduceMotion ? {} : { y: -5, x: 3 }}
-                  className="group relative overflow-hidden
-                  rounded-2xl border border-[var(--border)]
-                  bg-[var(--surface)] p-5
-                  transition-all duration-300
-                  hover:border-violet-500/40
-                  hover:shadow-xl hover:shadow-violet-500/[0.06]
-                  sm:p-6"
-                >
-                  {/* Hover accent */}
-                  <div
-                    className="absolute inset-y-0 left-0
-                  w-1 origin-bottom scale-y-0
-                  bg-gradient-to-b from-violet-500 to-cyan-500
-                  transition-transform duration-300
-                  group-hover:scale-y-100"
-                  />
+                return (
+                  <motion.div
+                    key={item.title}
+                    initial={shouldReduceMotion ? false : { opacity: 0, x: 18 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: shouldReduceMotion ? 0 : index * 0.1,
+                    }}
+                    whileHover={shouldReduceMotion ? {} : { y: -4 }}
+                    className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all duration-300 hover:border-violet-500/40 hover:shadow-xl hover:shadow-violet-500/[0.06]"
+                  >
+                    <div className="absolute inset-y-0 left-0 w-1 origin-bottom scale-y-0 bg-gradient-to-b from-violet-500 to-cyan-500 transition-transform duration-300 group-hover:scale-y-100" />
 
-                  <div className="flex gap-4">
-                    <div
-                      className="flex h-12 w-12 shrink-0
-                    items-center justify-center rounded-xl
-                    bg-violet-500/10 text-violet-500
-                    transition-all duration-300
-                    group-hover:bg-violet-600
-                    group-hover:text-white
-                    group-hover:shadow-lg
-                    group-hover:shadow-violet-500/20"
-                    >
-                      <Icon size={23} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div
-                        className="mb-2 flex items-center
-                      justify-between gap-2"
-                      >
-                        <h4
-                          className="text-sm font-bold
-                        text-[var(--foreground)] sm:text-base"
-                        >
-                          {item.title}
-                        </h4>
-
-                        <span
-                          className="font-mono text-[10px]
-                        text-[var(--muted)]"
-                        >
-                          {item.number}
-                        </span>
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500 transition-all duration-300 group-hover:bg-violet-600 group-hover:text-white">
+                        <Icon size={21} />
                       </div>
 
-                      <p
-                        className="text-xs leading-7
-                      text-[var(--muted)] sm:text-sm"
-                      >
-                        {item.description}
-                      </p>
-
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {item.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-md
-                            bg-[var(--background)]
-                            px-2.5 py-1 text-[10px]
-                            font-semibold text-[var(--muted)]"
-                          >
-                            {tag}
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <h4 className="text-sm font-bold text-[var(--foreground)]">
+                            {item.title}
+                          </h4>
+                          <span className="font-mono text-[10px] text-[var(--muted)]">
+                            {item.number}
                           </span>
-                        ))}
+                        </div>
+
+                        <p className="text-xs leading-6 text-[var(--muted)] sm:text-sm">
+                          {item.description}
+                        </p>
+
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {item.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-md bg-[var(--background)] px-2 py-1 text-[10px] font-semibold text-[var(--muted)]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
+                );
+              })}
+            </div>
 
-                  <ArrowUpRight
-                    size={17}
-                    className="absolute bottom-5 right-5
-                    text-[var(--muted)] opacity-0
-                    transition-all duration-300
-                    group-hover:translate-x-1
-                    group-hover:-translate-y-1
-                    group-hover:text-violet-500
-                    group-hover:opacity-100"
-                  />
-                </motion.div>
-              );
-            })}
-
-            {/* Development focus panel */}
+            {/* Development focus */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="rounded-2xl border
-              border-violet-500/20
-              bg-gradient-to-br from-violet-500/[0.09]
-              via-[var(--surface)] to-cyan-500/[0.06]
-              p-5 sm:p-6"
+              transition={{ duration: 0.45 }}
+              className="rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.08] via-[var(--surface)] to-cyan-500/[0.06] p-5 sm:p-6"
             >
               <div className="mb-4 flex items-center gap-2">
                 <Workflow size={18} className="text-violet-500" />
-                <h4
-                  className="text-sm font-bold
-                text-[var(--foreground)]"
-                >
-                  Development Focus
+                <h4 className="text-sm font-bold text-[var(--foreground)]">
+                  My Development Approach
                 </h4>
               </div>
 
@@ -452,10 +346,7 @@ export default function AboutSection() {
                       size={15}
                       className="mt-0.5 shrink-0 text-violet-500"
                     />
-                    <span
-                      className="text-xs leading-5
-                    text-[var(--muted)]"
-                    >
+                    <span className="text-xs leading-5 text-[var(--muted)]">
                       {area}
                     </span>
                   </div>
@@ -467,47 +358,29 @@ export default function AboutSection() {
 
         {/* Bottom CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.55 }}
-          className="mt-14 flex flex-col items-start
-          justify-between gap-5 rounded-2xl
-          border border-[var(--border)]
-          bg-[var(--surface)] p-6 sm:flex-row
-          sm:items-center sm:p-8"
+          transition={{ duration: 0.45 }}
+          className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border border-violet-500/20 bg-gradient-to-r from-violet-500/[0.07] via-[var(--surface)] to-cyan-500/[0.06] p-5 sm:mt-12 sm:flex-row sm:items-center sm:p-7"
         >
           <div>
-            <h3
-              className="text-lg font-bold
-            text-[var(--foreground)] sm:text-xl"
-            >
-              Have an interesting idea?
+            <h3 className="text-lg font-bold text-[var(--foreground)]">
+              Have a project in mind?
             </h3>
-            <p
-              className="mt-2 text-sm leading-6
-            text-[var(--muted)]"
-            >
-              Let&apos;s discuss how technology can bring it to life.
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Let&apos;s build something meaningful together.
             </p>
           </div>
 
           <a
             href="#contact"
-            className="group inline-flex shrink-0
-            items-center gap-2 rounded-xl
-            bg-gradient-to-r from-violet-600 to-indigo-600
-            px-5 py-3 text-sm font-bold text-white
-            shadow-lg shadow-violet-500/20
-            transition-all duration-300
-            hover:-translate-y-1 hover:shadow-xl
-            hover:shadow-violet-500/30"
+            className="group inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-500/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-500/30"
           >
             Let&apos;s Connect
             <ArrowRight
               size={17}
-              className="transition-transform
-              group-hover:translate-x-1"
+              className="transition-transform group-hover:translate-x-1"
             />
           </a>
         </motion.div>

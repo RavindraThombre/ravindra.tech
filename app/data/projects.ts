@@ -9,7 +9,7 @@ import {
 export const projects = [
   {
     id: "salesforce-academy",
-    title: "Salesforce Academy – LMS & DMS",
+    title: "LMS & DMS",
     category: "Professional Project",
     description:
       "A combined Learning Management System and Document Management System supporting student, trainer, and admin workflows.",

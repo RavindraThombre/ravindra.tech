@@ -8,23 +8,29 @@ export default function SkillsSection() {
   const shouldReduceMotion = useReducedMotion();
 
   const fadeUp = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 24 },
-    visible: { opacity: 1, y: 0 },
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 18,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+    },
   };
 
   return (
     <section
       id="skills"
-      className="section-padding relative isolate scroll-mt-20 overflow-hidden bg-[var(--surface)]"
+      className="relative isolate scroll-mt-20 overflow-hidden bg-[var(--surface)] pb-12 pt-8 sm:pb-16 lg:pb-16"
     >
       {/* Background decoration */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-20 -z-10 h-80 w-80 rounded-full bg-violet-500/10 blur-[100px]"
+        className="pointer-events-none absolute -right-32 top-10 -z-10 h-72 w-72 rounded-full bg-violet-500/[0.07] blur-[100px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 -left-40 -z-10 h-80 w-80 rounded-full bg-blue-500/10 blur-[100px]"
+        className="pointer-events-none absolute -bottom-32 -left-32 -z-10 h-72 w-72 rounded-full bg-blue-500/[0.07] blur-[100px]"
       />
 
       <div className="container-width">
@@ -34,28 +40,28 @@ export default function SkillsSection() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
           variants={fadeUp}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.6 }}
-          className="mx-auto mb-14 max-w-3xl text-center"
+          transition={{ duration: shouldReduceMotion ? 0 : 0.5 }}
+          className="mx-auto mb-11 max-w-2xl text-center"
         >
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-violet-500">
-            <Sparkles size={14} />
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-violet-500">
+            <Sparkles size={13} />
             Technical Expertise
           </div>
 
-          <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          <h2 className="text-[1.65rem] font-bold leading-tight tracking-[-0.035em] sm:text-3xl lg:text-[2.15rem]">
             Technologies I Use to{" "}
             <span className="gradient-text">Build Products.</span>
           </h2>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[var(--muted)] sm:text-base sm:leading-8">
-            A practical combination of frontend, backend, databases, and
-            engineering tools to build modern, scalable, and reliable software
+          <p className="mx-auto mt-4 max-w-xl text-[13px] leading-6 text-[var(--muted)] sm:text-sm">
+            The tools and technologies I use to create modern frontend
+            experiences, scalable backend systems, and complete software
             solutions.
           </p>
         </motion.div>
 
         {/* Skills grid */}
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {skillCategories.map((category, index) => {
             const Icon = category.icon;
 
@@ -67,49 +73,49 @@ export default function SkillsSection() {
                 viewport={{ once: true, amount: 0.15 }}
                 variants={fadeUp}
                 transition={{
-                  duration: shouldReduceMotion ? 0 : 0.5,
-                  delay: shouldReduceMotion ? 0 : index * 0.07,
+                  duration: shouldReduceMotion ? 0 : 0.45,
+                  delay: shouldReduceMotion ? 0 : index * 0.06,
                 }}
-                whileHover={shouldReduceMotion ? undefined : { y: -5 }}
-                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 transition-colors duration-300 hover:border-violet-500/40 hover:shadow-xl hover:shadow-violet-500/5 sm:p-7"
+                whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                className="group relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)] p-5 transition-all duration-300 hover:border-violet-500/40 hover:shadow-lg hover:shadow-violet-500/[0.06]"
               >
-                {/* Hover gradient */}
+                {/* Card glow */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/[0.07] via-transparent to-blue-500/[0.04] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  className="pointer-events-none absolute -right-16 -top-16 h-36 w-36 rounded-full bg-violet-500/[0.06] opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
                 />
 
-                <div className="relative flex flex-1 flex-col">
-                  {/* Icon and decorative arrow */}
-                  <div className="mb-6 flex items-center justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-500/15 bg-violet-500/10 text-violet-500 transition-all duration-300 group-hover:border-violet-500 group-hover:bg-violet-600 group-hover:text-white">
-                      <Icon size={23} strokeWidth={1.8} />
+                <div className="relative">
+                  {/* Card header */}
+                  <div className="mb-5 flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-violet-500/15 bg-violet-500/10 text-violet-500 transition-all duration-300 group-hover:border-violet-500 group-hover:bg-violet-600 group-hover:text-white">
+                      <Icon size={20} strokeWidth={1.8} />
                     </div>
 
                     <ArrowUpRight
-                      size={19}
-                      className="text-[var(--muted)] opacity-50 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-violet-500 group-hover:opacity-100"
+                      size={17}
+                      className="text-[var(--muted)] opacity-50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-violet-500 group-hover:opacity-100"
                     />
                   </div>
 
-                  {/* Category details */}
-                  <h3 className="text-lg font-bold tracking-tight text-[var(--foreground)]">
+                  {/* Category information */}
+                  <h3 className="text-[15px] font-semibold tracking-tight text-[var(--foreground)]">
                     {category.title}
                   </h3>
 
-                  <p className="mt-2 min-h-[48px] text-sm leading-6 text-[var(--muted)]">
+                  <p className="mt-1.5 min-h-[42px] text-[12px] leading-[1.7] text-[var(--muted)]">
                     {category.description}
                   </p>
 
                   {/* Divider */}
-                  <div className="my-5 h-px w-full bg-[var(--border)]" />
+                  <div className="my-4 h-px bg-[var(--border)]" />
 
-                  {/* Technology badges */}
-                  <div className="mt-auto flex flex-wrap gap-2">
+                  {/* Skill badges */}
+                  <div className="flex flex-wrap gap-1.5">
                     {category.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--foreground)] transition-all duration-200 hover:border-violet-500/50 hover:bg-violet-500/10 hover:text-violet-500"
+                        className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--foreground)] transition-all duration-200 hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-500"
                       >
                         {skill}
                       </span>
@@ -123,16 +129,14 @@ export default function SkillsSection() {
 
         {/* Bottom note */}
         <motion.div
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 15 }}
+          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.5 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-2 text-center text-sm text-[var(--muted)]"
+          transition={{ duration: shouldReduceMotion ? 0 : 0.45 }}
+          className="mt-8 flex items-center justify-center gap-2 text-center text-xs text-[var(--muted)]"
         >
-          <Sparkles size={15} className="text-violet-500" />
-          <span>
-            Always learning, exploring, and improving with new technologies.
-          </span>
+          <Sparkles size={13} className="shrink-0 text-violet-500" />
+          <span>Continuously learning and exploring better ways to build.</span>
         </motion.div>
       </div>
     </section>

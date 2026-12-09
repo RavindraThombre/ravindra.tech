@@ -70,7 +70,19 @@ a {
 }
 
 .section-padding {
-  padding-block: 100px;
+  padding-block: 64px;
+}
+
+@media (min-width: 1024px) {
+  .section-padding {
+    padding-block: 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  .section-padding {
+    padding-block: 48px;
+  }
 }
 
 .gradient-text {
