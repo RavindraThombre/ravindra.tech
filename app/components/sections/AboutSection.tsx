@@ -1,390 +1,353 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import {
-  ArrowRight,
   ArrowUpRight,
-  Code2,
-  Database,
-  Rocket,
+  Briefcase,
+  GraduationCap,
   Layers3,
-  Workflow,
-  CheckCircle2,
-  Sparkles,
-  Terminal,
-  Braces,
+  MessagesSquare,
+  ShieldCheck,
 } from "lucide-react";
+import {
+  blurUp,
+  Depth,
+  ease,
+  flipUp,
+  Magnetic,
+  Section,
+  stagger,
+  TiltCard,
+  useReveal,
+} from "../MotionKit";
 
-const highlights = [
+/* ------------------------------------------------------------------ */
+/*  Content — edit here                                               */
+/* ------------------------------------------------------------------ */
+
+const bio = [
+  "I'm a full-stack engineer who enjoys owning a feature end to end — shaping the interface, designing the API behind it and getting the data model right.",
+  "My work spans configurable business systems, workflow tools and learning platforms. Outside of work I build and ship my own products — BlueCloudMentor and eChhatra — which keeps me close to what users actually need.",
+];
+
+const principles = [
   {
-    icon: Code2,
-    number: "01",
-    title: "Full-Stack Development",
-    description:
-      "Creating responsive user interfaces and robust backend applications with modern technologies.",
-    tags: ["React", "Next.js", "Node.js"],
+    icon: Layers3,
+    title: "Think in systems",
+    text: "Clear boundaries between UI, API and data so features stay easy to change.",
   },
   {
-    icon: Database,
-    number: "02",
-    title: "Backend & Database",
-    description:
-      "Building REST APIs, database structures, integrations and reliable application workflows.",
-    tags: ["Express", "PostgreSQL", "MySQL"],
+    icon: ShieldCheck,
+    title: "Ship reliable code",
+    text: "Typed, tested and readable — code the next developer can trust.",
   },
   {
-    icon: Rocket,
-    number: "03",
-    title: "Product Development",
-    description:
-      "Transforming ideas into practical digital products through thoughtful engineering and implementation.",
-    tags: ["Architecture", "Automation", "Solutions"],
+    icon: MessagesSquare,
+    title: "Stay close to users",
+    text: "Understand the problem first, then pick the simplest thing that solves it.",
   },
 ];
 
-const technologies = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Node.js",
-  "Java",
-  "Spring Boot",
-  "PostgreSQL",
-  "Microservices",
-];
-
-const focusAreas = [
-  "Scalable web applications",
-  "REST API development",
-  "Business workflow systems",
-  "End-to-end product development",
-];
-
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.12 },
-  },
+type Entry = {
+  type: "work" | "edu";
+  /** Leave empty to hide the date */
+  period?: string;
+  title: string;
+  org: string;
+  text: string;
+  tags?: string[];
+  current?: boolean;
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 22 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, ease: "easeOut" as const },
+// Newest first. Check every title, date, description and tag below.
+const journey: Entry[] = [
+  {
+    type: "work",
+    period: "Jun 2025 — Present",
+    title: "Software Engineer",
+    org: "Juno Software Solution · Pune",
+    text: "Building full-stack features across web applications, APIs and business workflows.",
+    tags: ["React", "Next.js", "Spring Boot"],
+    current: true,
   },
-};
+  {
+    type: "edu",
+    period: "", // TODO: e.g. "2022 — 2024"
+    title: "Master of Computer Applications",
+    org: "Sinhgad Institute of Management",
+    text: "Software engineering, databases and application development.",
+  },
+  {
+    type: "work",
+    period: "2021 — 2022",
+    title: "Developer",
+    org: "Aloha Technology",
+    text: "Started my professional journey building and maintaining web applications.",
+    tags: ["JavaScript", "MySQL"],
+  },
+];
+
+const facts = [
+  { label: "Based in", value: "Pune, India" },
+  { label: "Focus", value: "Full-stack web" },
+  { label: "Building since", value: "2021" },
+];
+
+/* ------------------------------------------------------------------ */
 
 export default function AboutSection() {
-  const shouldReduceMotion = useReducedMotion();
+  const reduce = useReducedMotion();
+  const reveal = useReveal(0.2);
+
+  // Timeline line fills as you scroll through it
+  const timelineRef = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 55%"],
+  });
+  const lineFill = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
 
   return (
-    <section
-      id="about"
-      className="relative isolate scroll-mt-24 overflow-hidden py-12 sm:py-16 lg:py-20"
-    >
-      {/* Background accents */}
+    <Section id="about" className="pb-12 pt-10 sm:pb-16 sm:pt-12">
+      {/* Hairline divider + ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-20 -z-10 h-80 w-80 rounded-full bg-violet-500/[0.07] blur-[110px]"
+        className="absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-[var(--border)] to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40 bottom-10 -z-10 h-80 w-80 rounded-full bg-cyan-500/[0.06] blur-[110px]"
+        className="pointer-events-none absolute -right-48 top-24 -z-20 h-96 w-96 rounded-full bg-violet-500/[0.07] blur-[120px]"
       />
 
-      <div className="container-width mx-auto">
-        {/* Section heading */}
+      <div className="container-width mx-auto grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
+        {/* ---------------- LEFT (sticky on desktop) ---------------- */}
         <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="mb-10 max-w-3xl space-y-4 sm:mb-12"
+          variants={stagger(0.09)}
+          {...reveal}
+          className="min-w-0 lg:sticky lg:top-28 lg:self-start"
         >
-          <motion.div variants={itemVariants}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-violet-500">
-              <Sparkles size={13} />
-              About Me
+          <motion.p
+            variants={blurUp}
+            className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-500"
+          >
+            <motion.span
+              aria-hidden="true"
+              className="h-px w-8 origin-left bg-violet-500/60"
+              initial={reduce ? false : { scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, ease, delay: 0.2 }}
+            />
+            About me
+          </motion.p>
+
+          <motion.h2
+            variants={flipUp}
+            style={{ transformOrigin: "50% 100%" }}
+            className="mt-5 max-w-[18ch] text-[clamp(1.85rem,3.4vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--foreground)]"
+          >
+            Engineer by trade,{" "}
+            <span className="bg-gradient-to-r from-violet-500 to-indigo-500 bg-clip-text text-transparent">
+              product builder
+            </span>{" "}
+            at heart.
+          </motion.h2>
+
+          <motion.div
+            variants={blurUp}
+            className="mt-6 max-w-xl space-y-4 text-[15px] leading-7 text-[var(--muted)]"
+          >
+            {bio.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </motion.div>
+
+          {/* Quick facts — 3D tilt panel */}
+          <motion.div variants={flipUp} className="mt-8 max-w-xl">
+            <TiltCard
+              max={5}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-violet-500/[0.07]"
+            >
+              <dl className="grid grid-cols-3 divide-x divide-[var(--border)]">
+                {facts.map((f) => (
+                  <Depth key={f.label} z={18} className="px-4 py-4 sm:px-5">
+                    <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+                      {f.label}
+                    </dt>
+                    <dd className="mt-1 text-sm font-semibold text-[var(--foreground)]">
+                      {f.value}
+                    </dd>
+                  </Depth>
+                ))}
+              </dl>
+            </TiltCard>
+          </motion.div>
+
+          {/* Principles — icon spins in 3D on hover */}
+          <motion.ul
+            variants={stagger(0.1)}
+            className="mt-8 max-w-xl space-y-1"
+          >
+            {principles.map(({ icon: Icon, title, text }) => (
+              <motion.li
+                key={title}
+                variants={blurUp}
+                className="group -mx-3 flex gap-4 rounded-xl p-3 transition-colors duration-300 hover:bg-[var(--surface)]"
+              >
+                <span className="[perspective:400px]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-violet-500 transition-all duration-700 [transform-style:preserve-3d] group-hover:border-violet-500/50 group-hover:bg-violet-500 group-hover:text-white group-hover:[transform:rotateY(360deg)] motion-reduce:transition-none motion-reduce:group-hover:[transform:none]">
+                    <Icon size={17} aria-hidden="true" />
+                  </span>
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[var(--foreground)]">
+                    {title}
+                  </p>
+                  <p className="mt-0.5 text-sm leading-6 text-[var(--muted)]">
+                    {text}
+                  </p>
+                </div>
+              </motion.li>
+            ))}
+          </motion.ul>
+        </motion.div>
+
+        {/* ---------------- RIGHT: Journey timeline ---------------- */}
+        <div className="min-w-0">
+          <motion.div
+            variants={blurUp}
+            {...reveal}
+            className="mb-6 flex items-end justify-between gap-4"
+          >
+            <h3 className="text-lg font-semibold text-[var(--foreground)]">
+              My journey
+            </h3>
+            <span className="font-mono text-xs text-[var(--muted)]">
+              experience · education
             </span>
           </motion.div>
 
-          <motion.h2
-            variants={itemVariants}
-            className="text-3xl font-extrabold leading-tight tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-5xl"
-          >
-            Turning ideas into
-            <br className="hidden sm:block" />
-            <span className="gradient-text"> digital experiences.</span>
-          </motion.h2>
-
-          <motion.p
-            variants={itemVariants}
-            className="max-w-2xl text-sm leading-7 text-[var(--muted)] sm:text-base"
-          >
-            I&apos;m Ravindra Thombre, a Full-Stack Developer focused on
-            building modern web applications, scalable backend systems, and
-            digital products that solve real-world problems.
-          </motion.p>
-        </motion.div>
-
-        {/* Main layout */}
-        <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
-          {/* Left column */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            className="space-y-6"
-          >
-            {/* Introduction card */}
-            <motion.div
-              variants={itemVariants}
-              className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-all duration-300 hover:border-violet-500/30 sm:p-8"
-            >
-              <div
-                aria-hidden="true"
-                className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-violet-500/10 blur-3xl"
-              />
-
-              <div className="relative">
-                <div className="mb-6 flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500">
-                    <Terminal size={21} />
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-bold text-[var(--foreground)]">
-                      A little about my journey
-                    </h3>
-                    <p className="text-xs text-[var(--muted)]">
-                      Building with curiosity and purpose
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-4 text-sm leading-7 text-[var(--muted)]">
-                  <p>
-                    I enjoy developing complete software solutions, from
-                    intuitive user interfaces to reliable backend services and
-                    database architecture.
-                  </p>
-
-                  <p>
-                    My primary technologies include React, Next.js, TypeScript,
-                    Node.js, Express, and PostgreSQL. I focus on writing
-                    maintainable code and building applications that can grow
-                    with business needs.
-                  </p>
-
-                  <p>
-                    My experience includes configurable systems, business
-                    workflows, document management platforms, and educational
-                    applications.
-                  </p>
-
-                  <p>
-                    I also build independent products and explore ideas that
-                    turn practical problems into useful digital experiences.
-                  </p>
-                </div>
-
-                <a
-                  href="#projects"
-                  className="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-violet-500 transition-colors hover:text-indigo-500"
-                >
-                  Explore my work
-                  <ArrowUpRight
-                    size={17}
-                    className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
-                  />
-                </a>
-              </div>
-            </motion.div>
-
-            {/* Technology stack */}
-            <motion.div
-              variants={itemVariants}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
-            >
-              <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-500">
-                  <Braces size={19} />
-                </div>
-
-                <div>
-                  <h3 className="text-sm font-bold text-[var(--foreground)]">
-                    My Tech Stack
-                  </h3>
-                  <p className="text-xs text-[var(--muted)]">
-                    Tools I use to build solutions
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {technologies.map((tech, index) => (
-                  <motion.span
-                    key={tech}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      delay: shouldReduceMotion ? 0 : index * 0.04,
-                    }}
-                    whileHover={shouldReduceMotion ? {} : { y: -3 }}
-                    className="cursor-default rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-all hover:border-violet-500/50 hover:text-violet-500"
-                  >
-                    {tech}
-                  </motion.span>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Right column */}
-          <div className="space-y-5">
-            {/* Expertise heading */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
-              className="flex items-end justify-between"
-            >
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-violet-500">
-                  What I Do
-                </p>
-                <h3 className="mt-1 text-xl font-bold text-[var(--foreground)] sm:text-2xl">
-                  Areas of Expertise
-                </h3>
-              </div>
-
-              <span className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--muted)]">
-                03 Focus Areas
-              </span>
-            </motion.div>
-
-            {/* Expertise cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-              {highlights.map((item, index) => {
-                const Icon = item.icon;
-
-                return (
-                  <motion.div
-                    key={item.title}
-                    initial={shouldReduceMotion ? false : { opacity: 0, x: 18 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{
-                      duration: 0.45,
-                      delay: shouldReduceMotion ? 0 : index * 0.1,
-                    }}
-                    whileHover={shouldReduceMotion ? {} : { y: -4 }}
-                    className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all duration-300 hover:border-violet-500/40 hover:shadow-xl hover:shadow-violet-500/[0.06]"
-                  >
-                    <div className="absolute inset-y-0 left-0 w-1 origin-bottom scale-y-0 bg-gradient-to-b from-violet-500 to-cyan-500 transition-transform duration-300 group-hover:scale-y-100" />
-
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500 transition-all duration-300 group-hover:bg-violet-600 group-hover:text-white">
-                        <Icon size={21} />
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="mb-2 flex items-center justify-between gap-2">
-                          <h4 className="text-sm font-bold text-[var(--foreground)]">
-                            {item.title}
-                          </h4>
-                          <span className="font-mono text-[10px] text-[var(--muted)]">
-                            {item.number}
-                          </span>
-                        </div>
-
-                        <p className="text-xs leading-6 text-[var(--muted)] sm:text-sm">
-                          {item.description}
-                        </p>
-
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {item.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-md bg-[var(--background)] px-2 py-1 text-[10px] font-semibold text-[var(--muted)]"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            {/* Development focus */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45 }}
-              className="rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.08] via-[var(--surface)] to-cyan-500/[0.06] p-5 sm:p-6"
-            >
-              <div className="mb-4 flex items-center gap-2">
-                <Workflow size={18} className="text-violet-500" />
-                <h4 className="text-sm font-bold text-[var(--foreground)]">
-                  My Development Approach
-                </h4>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                {focusAreas.map((area) => (
-                  <div key={area} className="flex items-start gap-2">
-                    <CheckCircle2
-                      size={15}
-                      className="mt-0.5 shrink-0 text-violet-500"
-                    />
-                    <span className="text-xs leading-5 text-[var(--muted)]">
-                      {area}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Bottom CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-          className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border border-violet-500/20 bg-gradient-to-r from-violet-500/[0.07] via-[var(--surface)] to-cyan-500/[0.06] p-5 sm:mt-12 sm:flex-row sm:items-center sm:p-7"
-        >
-          <div>
-            <h3 className="text-lg font-bold text-[var(--foreground)]">
-              Have a project in mind?
-            </h3>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Let&apos;s build something meaningful together.
-            </p>
-          </div>
-
-          <a
-            href="#contact"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-500/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-500/30"
-          >
-            Let&apos;s Connect
-            <ArrowRight
-              size={17}
-              className="transition-transform group-hover:translate-x-1"
+          <ol ref={timelineRef} className="relative">
+            {/* Base line + scroll-linked fill */}
+            <span
+              aria-hidden="true"
+              className="absolute bottom-2 left-[17px] top-2 w-px bg-[var(--border)]"
             />
-          </a>
-        </motion.div>
+            <motion.span
+              aria-hidden="true"
+              className="absolute bottom-2 left-[17px] top-2 w-px origin-top bg-gradient-to-b from-violet-500 via-indigo-500 to-sky-500"
+              style={reduce ? undefined : { scaleY: lineFill }}
+            />
+
+            {journey.map((entry, i) => {
+              const Icon = entry.type === "work" ? Briefcase : GraduationCap;
+              return (
+                <motion.li
+                  key={entry.title + entry.org}
+                  variants={flipUp}
+                  initial={reduce ? false : "hidden"}
+                  whileInView="visible"
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{ delay: reduce ? 0 : i * 0.08 }}
+                  style={{ transformOrigin: "50% 0%" }}
+                  className="relative pb-6 pl-14 last:pb-0"
+                >
+                  {/* Node */}
+                  <span
+                    className={`absolute left-0 top-5 z-10 grid h-9 w-9 place-items-center rounded-full border bg-[var(--background)] ${
+                      entry.current
+                        ? "border-violet-500 text-violet-500"
+                        : "border-[var(--border)] text-[var(--muted)]"
+                    }`}
+                  >
+                    {entry.current && !reduce && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 animate-ping rounded-full border border-violet-500/50"
+                      />
+                    )}
+                    <Icon size={15} aria-hidden="true" />
+                  </span>
+
+                  {/* Card — 3D tilt with glare, content lifted in depth */}
+                  <TiltCard
+                    max={6}
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-[border-color,box-shadow] duration-300 hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-500/[0.08]"
+                  >
+                    <article className="p-5 sm:p-6">
+                      <Depth
+                        z={14}
+                        className="flex flex-wrap items-center gap-x-3 gap-y-2"
+                      >
+                        {entry.period && (
+                          <span className="font-mono text-xs text-[var(--muted)]">
+                            {entry.period}
+                          </span>
+                        )}
+                        {entry.current && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            Current
+                          </span>
+                        )}
+                      </Depth>
+
+                      <Depth z={30}>
+                        <h4
+                          className={`${entry.period || entry.current ? "mt-2" : ""} text-base font-semibold text-[var(--foreground)]`}
+                        >
+                          {entry.title}
+                        </h4>
+                        <p className="text-sm font-medium text-violet-500">
+                          {entry.org}
+                        </p>
+                      </Depth>
+
+                      <Depth z={18}>
+                        <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
+                          {entry.text}
+                        </p>
+                      </Depth>
+
+                      {entry.tags && (
+                        <Depth z={24}>
+                          <ul className="mt-4 flex flex-wrap gap-1.5">
+                            {entry.tags.map((t) => (
+                              <li
+                                key={t}
+                                className="rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 font-mono text-[11px] text-[var(--muted)]"
+                              >
+                                {t}
+                              </li>
+                            ))}
+                          </ul>
+                        </Depth>
+                      )}
+                    </article>
+                  </TiltCard>
+                </motion.li>
+              );
+            })}
+          </ol>
+
+          <motion.div variants={blurUp} {...reveal} className="ml-14 mt-6">
+            <Magnetic strength={0.3}>
+              <a
+                href="#projects"
+                className="group inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold !text-[var(--foreground)] transition-colors hover:border-violet-500/50 hover:!text-violet-500"
+              >
+                See what I&apos;ve built
+                <ArrowUpRight
+                  size={16}
+                  aria-hidden="true"
+                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+            </Magnetic>
+          </motion.div>
+        </div>
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,88 +1,65 @@
 "use client";
 
-import { projects } from "@/app/data/projects";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, FolderGit2, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
 import ProjectCard from "../projects/ProjectCard";
+import { blurUp, flipUp, Section, stagger, useReveal } from "../MotionKit";
+import { projects } from "../projects/Projects";
 
 export default function ProjectsSection() {
-  const shouldReduceMotion = useReducedMotion();
+  const reveal = useReveal(0.3);
 
   return (
-    <section
+    <Section
       id="projects"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-[var(--surface)] pb-12 pt-8 sm:pb-16 lg:pb-16"
+      className="bg-[var(--surface)] pb-12 pt-10 sm:pb-16 sm:pt-12"
     >
-      {/* Background decoration */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-20 -z-10 h-80 w-80 rounded-full bg-violet-500/[0.07] blur-[100px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 -right-40 -z-10 h-80 w-80 rounded-full bg-blue-500/[0.07] blur-[100px]"
+        className="pointer-events-none absolute -right-48 top-32 -z-20 h-96 w-96 rounded-full bg-violet-500/[0.07] blur-[120px]"
       />
 
-      <div className="container-width">
-        {/* Section heading */}
+      <div className="container-width mx-auto">
+        {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.5 }}
-          className="mx-auto mb-11 max-w-2xl text-center"
+          variants={stagger(0.09)}
+          {...reveal}
+          className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
         >
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-violet-500">
-            <FolderGit2 size={13} />
-            My Work
+          <div>
+            <motion.p
+              variants={blurUp}
+              className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-500"
+            >
+              <span aria-hidden="true" className="h-px w-8 bg-violet-500/60" />
+              Projects
+            </motion.p>
+            <motion.h2
+              variants={flipUp}
+              style={{ transformOrigin: "50% 100%" }}
+              className="mt-5 max-w-[16ch] text-[clamp(1.85rem,3.4vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--foreground)]"
+            >
+              Things I&apos;ve{" "}
+              <span className="bg-gradient-to-r from-violet-500 to-indigo-500 bg-clip-text text-transparent">
+                built myself.
+              </span>
+            </motion.h2>
           </div>
-
-          <h2 className="text-[0.7rem] font-bold leading-tight tracking-[-0.035em] text-[var(--foreground)] sm:text-3xl lg:text-[2.15rem]">
-            Projects I&apos;ve <span className="gradient-text">Worked On.</span>
-          </h2>
-
-          <p className="mx-auto mt-4 max-w-xl text-[13px] leading-6 text-[var(--muted)] sm:text-sm">
-            A collection of professional work, web applications, and digital
-            products built to solve real-world problems.
-          </p>
+          <motion.p
+            variants={blurUp}
+            className="max-w-md text-[15px] leading-7 text-[var(--muted)]"
+          >
+            Personal products I design, build and ship end to end — from the
+            first idea to a working product people can use.
+          </motion.p>
         </motion.div>
 
-        {/* Project cards */}
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project, index) => (
-            <motion.div
-              key={project.id}
-              initial={{
-                opacity: 0,
-                y: shouldReduceMotion ? 0 : 20,
-              }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.45,
-                delay: shouldReduceMotion ? 0 : (index % 3) * 0.07,
-              }}
-              className="h-full"
-            >
-              <ProjectCard project={project} />
-            </motion.div>
+        {/* Showcase rows */}
+        <div className="mt-14 space-y-20 lg:mt-16 lg:space-y-28">
+          {projects.map((project, i) => (
+            <ProjectCard key={project.id} project={project} index={i} />
           ))}
         </div>
-
-        {/* Bottom note */}
-        <motion.div
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.45 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-2 text-center text-xs text-[var(--muted)]"
-        >
-          <Sparkles size={14} className="text-violet-500" />
-          <span>
-            Turning ideas into practical and meaningful digital experiences.
-          </span>
-        </motion.div>
       </div>
-    </section>
+    </Section>
   );
 }

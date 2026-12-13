@@ -1,19 +1,50 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AlertCircle,
   ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
+  Check,
+  Clock,
+  Copy,
   Loader2,
   Mail,
   MapPin,
+  RotateCcw,
   Send,
-  Sparkles,
-  AlertCircle,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
+import {
+  blurUp,
+  Depth,
+  ease,
+  flipUp,
+  Magnetic,
+  Section,
+  stagger,
+  TiltCard,
+  useReveal,
+} from "../MotionKit";
+
+/* ------------------------------------------------------------------ */
+/*  Content                                                           */
+/* ------------------------------------------------------------------ */
+
+const contact = {
+  email: "ravindrathombre66@gmail.com",
+  location: "Pune, Maharashtra, India",
+  timeZone: "Asia/Kolkata",
+  github: "https://github.com/RavindraThombre",
+  linkedin: "https://www.linkedin.com/in/ravindra-thombre-3823371ba/",
+};
 
 type FormStatus = "idle" | "loading" | "success" | "error";
 
@@ -22,11 +53,14 @@ const initialForm = {
   email: "",
   subject: "",
   message: "",
-  website: "",
+  website: "", // honeypot
 };
 
+/* ------------------------------------------------------------------ */
+
 export default function ContactSection() {
-  const shouldReduceMotion = useReducedMotion();
+  const reduce = useReducedMotion();
+  const reveal = useReveal(0.2);
 
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState<FormStatus>("idle");
@@ -36,13 +70,8 @@ export default function ContactSection() {
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = event.target;
-
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-
-    if (status !== "idle") {
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (status === "error") {
       setStatus("idle");
       setFeedback("");
     }
@@ -50,19 +79,15 @@ export default function ContactSection() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setStatus("loading");
     setFeedback("");
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-
       const result = await response.json();
 
       if (!response.ok || !result.success) {
@@ -70,7 +95,7 @@ export default function ContactSection() {
       }
 
       setStatus("success");
-      setFeedback(result.message);
+      setFeedback(result.message || "Thanks! Your message has been sent.");
       setForm(initialForm);
     } catch (error) {
       setStatus("error");
@@ -82,387 +107,523 @@ export default function ContactSection() {
     }
   };
 
-  const inputClasses =
-    "w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3 text-[13px] text-[var(--foreground)] outline-none transition-all duration-300 placeholder:text-[var(--muted)] hover:border-violet-500/40 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10";
-
-  const reveal = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-  };
+  const sent = status === "success";
 
   return (
-    <section
-      id="contact"
-      className="relative isolate scroll-mt-20 overflow-hidden py-12 pt-0 sm:py-14 lg:py-16"
-    >
-      {/* Background decoration */}
+    <Section id="contact" className="pb-12 pt-10 sm:pb-16 sm:pt-12">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-20 -z-10 h-80 w-80 rounded-full bg-violet-500/[0.08] blur-[100px]"
+        className="pointer-events-none absolute -left-48 top-32 -z-20 h-96 w-96 rounded-full bg-violet-500/[0.08] blur-[120px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-96 w-96 rounded-full bg-blue-500/[0.07] blur-[110px]"
+        className="pointer-events-none absolute -right-48 bottom-0 -z-20 h-96 w-96 rounded-full bg-sky-500/[0.06] blur-[120px]"
       />
 
-      <div className="container-width">
-        {/* Section heading */}
+      <div className="container-width mx-auto">
+        {/* ---------------- Header ---------------- */}
         <motion.div
-          variants={reveal}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{
-            duration: shouldReduceMotion ? 0 : 0.5,
-          }}
-          className="mx-auto mb-12 max-w-2xl text-center sm:mb-14"
+          variants={stagger(0.09)}
+          {...reveal}
+          className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
         >
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-violet-500">
-            <Sparkles size={13} />
-            LET&apos;S CONNECT
+          <div>
+            <motion.p
+              variants={blurUp}
+              className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-500"
+            >
+              <span aria-hidden="true" className="h-px w-8 bg-violet-500/60" />
+              Contact
+            </motion.p>
+            <motion.h2
+              variants={flipUp}
+              style={{ transformOrigin: "50% 100%" }}
+              className="mt-5 max-w-[16ch] text-[clamp(1.85rem,3.4vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--foreground)]"
+            >
+              Have an idea?{" "}
+              <span className="bg-gradient-to-r from-violet-500 to-indigo-500 bg-clip-text text-transparent">
+                Let&apos;s build it together.
+              </span>
+            </motion.h2>
           </div>
-
-          <h2 className="text-[1.7rem] font-bold leading-tight tracking-tight text-[var(--foreground)] sm:text-3xl lg:text-[2.2rem]">
-            Have an Idea?
-            <br className="sm:hidden" />{" "}
-            <span className="gradient-text">Let&apos;s Build It Together.</span>
-          </h2>
-
-          <p className="mx-auto mt-4 max-w-xl text-[13px] leading-7 text-[var(--muted)] sm:text-sm">
-            Whether you need a full-stack application, a business website, or
-            have an interesting collaboration in mind, I&apos;d love to hear
-            about it.
-          </p>
+          <motion.p
+            variants={blurUp}
+            className="max-w-md text-[15px] leading-7 text-[var(--muted)]"
+          >
+            Whether it&apos;s a full-time role, a product to build or a
+            collaboration, I&apos;d love to hear about it.
+          </motion.p>
         </motion.div>
 
-        {/* Main content */}
-        <div className="grid items-stretch gap-5 lg:grid-cols-5 lg:gap-6">
-          {/* Contact information panel */}
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8">
+          {/* ---------------- LEFT: contact card ---------------- */}
           <motion.div
-            variants={reveal}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.5,
-            }}
-            className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7 lg:col-span-2"
+            variants={flipUp}
+            {...reveal}
+            style={{ transformOrigin: "50% 100%" }}
           >
-            {/* Panel glow */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-violet-500/10 blur-[75px] transition-transform duration-700 group-hover:scale-125"
-            />
-
-            <div className="relative">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-violet-500">
-                Contact Details
-              </span>
-
-              <h3 className="mt-3 text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">
-                Let&apos;s start a conversation.
-              </h3>
-
-              <p className="mt-3 text-[12px] leading-7 text-[var(--muted)] sm:text-[13px]">
-                Have a project to discuss or looking for a developer to bring
-                your ideas to life? Send me a message and share what you have in
-                mind.
-              </p>
-
-              {/* Contact details */}
-              <div className="mt-7 space-y-3">
-                <a
-                  href="mailto:ravindrathombre66@gmail.com"
-                  className="group/item flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-500/50 hover:shadow-lg hover:shadow-violet-500/5"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500 transition-all duration-300 group-hover/item:bg-violet-600 group-hover/item:text-white">
-                    <Mail size={18} />
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] text-[var(--muted)]">
-                      Email Address
+            <TiltCard
+              max={5}
+              className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-xl shadow-black/[0.04] transition-[border-color] duration-300 hover:border-violet-500/40"
+            >
+              <div className="p-6 sm:p-8">
+                {/* Availability */}
+                <Depth z={20}>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] py-1.5 pl-2.5 pr-3.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                    <span className="relative flex h-2 w-2">
+                      {!reduce && (
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50" />
+                      )}
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                     </span>
-                    <span className="mt-1 block break-all text-[12px] font-semibold text-[var(--foreground)] transition-colors group-hover/item:text-violet-500 sm:text-[13px]">
-                      ravindrathombre66@gmail.com
-                    </span>
+                    Open to new opportunities
                   </span>
+                </Depth>
 
-                  <ArrowUpRight
-                    size={16}
-                    className="shrink-0 text-[var(--muted)] transition-all group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5 group-hover/item:text-violet-500"
+                <Depth z={30} className="mt-6">
+                  <h3 className="text-xl font-semibold tracking-tight text-[var(--foreground)]">
+                    Let&apos;s start a conversation.
+                  </h3>
+                  <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
+                    Send a message with a few details about what you have in
+                    mind and I&apos;ll get back to you.
+                  </p>
+                </Depth>
+
+                {/* Details */}
+                <Depth z={24} className="mt-7 space-y-3">
+                  <EmailRow email={contact.email} />
+                  <InfoRow
+                    icon={<MapPin size={17} aria-hidden="true" />}
+                    label="Location"
+                    value={contact.location}
                   />
-                </a>
+                  <InfoRow
+                    icon={<Clock size={17} aria-hidden="true" />}
+                    label="Local time"
+                    value={<LocalTime timeZone={contact.timeZone} />}
+                  />
+                </Depth>
 
-                <div className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
-                    <MapPin size={18} />
+                {/* Socials */}
+                <Depth
+                  z={18}
+                  className="mt-7 flex items-center gap-3 border-t border-[var(--border)] pt-6"
+                >
+                  <span className="text-sm text-[var(--muted)]">
+                    Find me on
                   </span>
-
-                  <span>
-                    <span className="block text-[11px] text-[var(--muted)]">
-                      Location
-                    </span>
-                    <span className="mt-1 block text-[13px] font-semibold text-[var(--foreground)]">
-                      Pune, Maharashtra, India - 411028
-                    </span>
-                  </span>
-                </div>
+                  <Magnetic strength={0.35}>
+                    <SocialLink href={contact.github} label="GitHub profile">
+                      <FaGithub size={18} />
+                    </SocialLink>
+                  </Magnetic>
+                  <Magnetic strength={0.35}>
+                    <SocialLink
+                      href={contact.linkedin}
+                      label="LinkedIn profile"
+                    >
+                      <FaLinkedin size={18} />
+                    </SocialLink>
+                  </Magnetic>
+                </Depth>
               </div>
-
-              {/* Social links */}
-              <div className="mt-8 border-t border-[var(--border)] pt-6">
-                <p className="text-[12px] font-semibold text-[var(--foreground)]">
-                  Find me online
-                </p>
-
-                <div className="mt-4 flex gap-3">
-                  <a
-                    href="https://github.com/your-username"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub profile"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--muted)] transition-all duration-300 hover:-translate-y-1 hover:border-violet-500 hover:bg-violet-500 hover:text-white hover:shadow-lg hover:shadow-violet-500/20"
-                  >
-                    <FaGithub size={18} />
-                  </a>
-
-                  <a
-                    href="https://www.linkedin.com/in/your-profile/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn profile"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--muted)] transition-all duration-300 hover:-translate-y-1 hover:border-blue-500 hover:bg-blue-600 hover:text-white hover:shadow-lg hover:shadow-blue-500/20"
-                  >
-                    <FaLinkedin size={18} />
-                  </a>
-                </div>
-              </div>
-
-              {/* Bottom note */}
-              <div className="mt-8 rounded-xl border border-violet-500/15 bg-gradient-to-r from-violet-500/[0.08] to-blue-500/[0.06] p-4">
-                <div className="flex items-center gap-2 text-violet-500">
-                  <Sparkles size={15} />
-                  <span className="text-[12px] font-semibold">
-                    Have something in mind?
-                  </span>
-                </div>
-                <p className="mt-2 text-[11px] leading-6 text-[var(--muted)]">
-                  Share your requirements, goals, and ideas. Let&apos;s explore
-                  how to turn them into a working solution.
-                </p>
-              </div>
-            </div>
+            </TiltCard>
           </motion.div>
 
-          {/* Contact form panel */}
+          {/* ---------------- RIGHT: 3D flip card (form ⇄ success) ---------------- */}
           <motion.div
-            variants={reveal}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.5,
-              delay: shouldReduceMotion ? 0 : 0.1,
-            }}
-            className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7 lg:col-span-3"
+            variants={flipUp}
+            {...reveal}
+            className="[perspective:1600px]"
           >
-            {/* Top accent */}
-            <div className="absolute left-0 top-0 h-[2px] w-full bg-gradient-to-r from-violet-500 via-purple-500 to-blue-500" />
-
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-500">
-                  Send a Message
-                </span>
-                <h3 className="mt-2 text-xl font-bold tracking-tight text-[var(--foreground)]">
-                  Tell me about your project.
-                </h3>
-                <p className="mt-2 text-[12px] leading-6 text-[var(--muted)]">
-                  Fill out the form and share a few details.
-                </p>
-              </div>
-
-              <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500 sm:flex">
-                <Send size={20} />
-              </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-              {/* Honeypot field */}
+            <motion.div
+              className="relative grid [transform-style:preserve-3d]"
+              animate={{ rotateY: sent ? 180 : 0 }}
+              transition={reduce ? { duration: 0 } : { duration: 0.9, ease }}
+            >
+              {/* FRONT: form */}
               <div
-                aria-hidden="true"
-                className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
+                className="[grid-area:1/1] [backface-visibility:hidden]"
+                aria-hidden={sent}
               >
-                <label htmlFor="website">Website</label>
-                <input
-                  id="website"
-                  name="website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={form.website}
-                  onChange={handleChange}
-                />
-              </div>
-
-              {/* Name and email */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="name"
-                    className="mb-2 block text-[12px] font-semibold text-[var(--foreground)]"
-                  >
-                    Your Name <span className="text-violet-500">*</span>
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    value={form.name}
-                    onChange={handleChange}
-                    required
-                    maxLength={100}
-                    autoComplete="name"
-                    placeholder="John Doe"
-                    className={inputClasses}
+                <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl shadow-black/[0.04] sm:p-8">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/70 to-transparent"
                   />
-                </div>
 
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="mb-2 block text-[12px] font-semibold text-[var(--foreground)]"
-                  >
-                    Email Address <span className="text-violet-500">*</span>
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    required
-                    maxLength={254}
-                    autoComplete="email"
-                    placeholder="john@example.com"
-                    className={inputClasses}
-                  />
-                </div>
-              </div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-500">
+                        Send a message
+                      </p>
+                      <h3 className="mt-2 text-xl font-semibold tracking-tight text-[var(--foreground)]">
+                        Tell me what you&apos;re working on.
+                      </h3>
+                    </div>
+                    <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-500 sm:grid">
+                      <Send size={19} aria-hidden="true" />
+                    </span>
+                  </div>
 
-              {/* Subject */}
-              <div>
-                <label
-                  htmlFor="subject"
-                  className="mb-2 block text-[12px] font-semibold text-[var(--foreground)]"
-                >
-                  Subject <span className="text-violet-500">*</span>
-                </label>
-                <input
-                  id="subject"
-                  name="subject"
-                  value={form.subject}
-                  onChange={handleChange}
-                  required
-                  maxLength={150}
-                  placeholder="What would you like to discuss?"
-                  className={inputClasses}
-                />
-              </div>
-
-              {/* Message */}
-              <div>
-                <label
-                  htmlFor="message"
-                  className="mb-2 block text-[12px] font-semibold text-[var(--foreground)]"
-                >
-                  Your Message <span className="text-violet-500">*</span>
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={form.message}
-                  onChange={handleChange}
-                  required
-                  maxLength={5000}
-                  rows={5}
-                  placeholder="Tell me about your project, goals, timeline, or requirements..."
-                  className={`${inputClasses} min-h-[130px] resize-y`}
-                />
-                <p className="mt-1.5 text-right text-[10px] text-[var(--muted)]">
-                  {form.message.length}/5000
-                </p>
-              </div>
-
-              {/* Feedback */}
-              {feedback && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className={`flex items-start gap-2 rounded-xl border p-3 text-[12px] ${
-                    status === "success"
-                      ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
-                      : "border-red-500/20 bg-red-500/10 text-red-500"
-                  }`}
-                >
-                  {status === "success" ? (
-                    <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
-                  ) : (
-                    <AlertCircle size={17} className="mt-0.5 shrink-0" />
-                  )}
-                  <span>{feedback}</span>
-                </div>
-              )}
-
-              {/* Submit */}
-              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[10px] leading-5 text-[var(--muted)]">
-                  Your information will only be used to respond to your enquiry.
-                </p>
-
-                <button
-                  type="submit"
-                  disabled={status === "loading"}
-                  className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-6 py-3.5 text-[12px] font-semibold text-white shadow-lg shadow-violet-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/30 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-                >
-                  {status === "loading" ? (
-                    <>
-                      <Loader2 size={16} className="animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      Send Message
-                      <ArrowRight
-                        size={16}
-                        className="transition-transform duration-300 group-hover:translate-x-1"
+                  <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+                    {/* Honeypot */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
+                    >
+                      <label htmlFor="website">Website</label>
+                      <input
+                        id="website"
+                        name="website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={form.website}
+                        onChange={handleChange}
                       />
-                    </>
-                  )}
-                </button>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label="Your name" htmlFor="name">
+                        <input
+                          id="name"
+                          name="name"
+                          value={form.name}
+                          onChange={handleChange}
+                          required
+                          maxLength={100}
+                          autoComplete="name"
+                          placeholder="John Doe"
+                          className={inputClasses}
+                          tabIndex={sent ? -1 : undefined}
+                        />
+                      </Field>
+                      <Field label="Email address" htmlFor="email">
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          value={form.email}
+                          onChange={handleChange}
+                          required
+                          maxLength={254}
+                          autoComplete="email"
+                          placeholder="john@example.com"
+                          className={inputClasses}
+                          tabIndex={sent ? -1 : undefined}
+                        />
+                      </Field>
+                    </div>
+
+                    <Field label="Subject" htmlFor="subject">
+                      <input
+                        id="subject"
+                        name="subject"
+                        value={form.subject}
+                        onChange={handleChange}
+                        required
+                        maxLength={150}
+                        placeholder="Job opportunity, project, collaboration…"
+                        className={inputClasses}
+                        tabIndex={sent ? -1 : undefined}
+                      />
+                    </Field>
+
+                    <Field
+                      label="Message"
+                      htmlFor="message"
+                      hint={`${form.message.length}/5000`}
+                    >
+                      <textarea
+                        id="message"
+                        name="message"
+                        value={form.message}
+                        onChange={handleChange}
+                        required
+                        maxLength={5000}
+                        rows={5}
+                        placeholder="A few details about the role, project, goals or timeline…"
+                        className={`${inputClasses} min-h-[140px] resize-y`}
+                        tabIndex={sent ? -1 : undefined}
+                      />
+                    </Field>
+
+                    <AnimatePresence>
+                      {status === "error" && feedback && (
+                        <motion.div
+                          role="alert"
+                          initial={{ opacity: 0, y: -6, height: 0 }}
+                          animate={{ opacity: 1, y: 0, height: "auto" }}
+                          exit={{ opacity: 0, y: -6, height: 0 }}
+                          className="flex items-start gap-2 overflow-hidden rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400"
+                        >
+                          <AlertCircle
+                            size={17}
+                            className="mt-0.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{feedback}</span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <div className="flex flex-col-reverse gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-xs leading-5 text-[var(--muted)]">
+                        Your details are only used to reply to you.
+                      </p>
+
+                      <Magnetic strength={0.25}>
+                        <button
+                          type="submit"
+                          disabled={status === "loading"}
+                          tabIndex={sent ? -1 : undefined}
+                          className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 ring-1 ring-inset ring-white/15 transition-shadow before:absolute before:inset-0 before:-translate-x-full before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent before:transition-transform before:duration-700 hover:shadow-xl hover:shadow-violet-600/35 hover:before:translate-x-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+                        >
+                          {status === "loading" ? (
+                            <>
+                              <Loader2
+                                size={16}
+                                className="relative animate-spin"
+                                aria-hidden="true"
+                              />
+                              <span className="relative">Sending…</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="relative">Send message</span>
+                              <ArrowRight
+                                size={16}
+                                aria-hidden="true"
+                                className="relative transition-transform duration-300 group-hover:translate-x-1"
+                              />
+                            </>
+                          )}
+                        </button>
+                      </Magnetic>
+                    </div>
+                  </form>
+                </div>
               </div>
-            </form>
+
+              {/* BACK: success */}
+              <div
+                className="[grid-area:1/1] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                aria-hidden={!sent}
+              >
+                <div className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-3xl border border-emerald-500/30 bg-[var(--surface)] p-8 text-center shadow-xl shadow-emerald-500/[0.06]">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-0 bg-[radial-gradient(circle_at_50%_30%,rgba(16,185,129,0.12),transparent_60%)]"
+                  />
+                  <motion.span
+                    className="relative grid h-16 w-16 place-items-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30"
+                    initial={false}
+                    animate={
+                      sent
+                        ? { scale: [0.4, 1.15, 1], rotate: [0, -10, 0] }
+                        : { scale: 0.4 }
+                    }
+                    transition={{ delay: reduce ? 0 : 0.6, duration: 0.6 }}
+                  >
+                    <Check size={30} strokeWidth={3} aria-hidden="true" />
+                  </motion.span>
+                  <h3 className="relative mt-6 text-2xl font-semibold tracking-tight text-[var(--foreground)]">
+                    Message sent!
+                  </h3>
+                  <p
+                    className="relative mt-2 max-w-sm text-sm leading-7 text-[var(--muted)]"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {sent ? feedback : ""} I&apos;ll get back to you at the
+                    email you shared.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatus("idle");
+                      setFeedback("");
+                    }}
+                    tabIndex={sent ? undefined : -1}
+                    className="relative mt-8 inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-5 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-violet-500/50 hover:text-violet-500"
+                  >
+                    <RotateCcw size={15} aria-hidden="true" />
+                    Send another message
+                  </button>
+                </div>
+              </div>
+            </motion.div>
           </motion.div>
         </div>
-
-        {/* Footer note */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{
-            duration: shouldReduceMotion ? 0 : 0.6,
-            delay: shouldReduceMotion ? 0 : 0.2,
-          }}
-          className="mt-9 text-center text-[11px] text-[var(--muted)]"
-        >
-          <span className="font-medium text-[var(--foreground)]">
-            Ravindra.Tech
-          </span>{" "}
-          <span className="mx-1 text-violet-500">✦</span>
-          Building useful digital experiences.
-        </motion.p>
       </div>
-    </section>
+    </Section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Pieces                                                            */
+/* ------------------------------------------------------------------ */
+
+const inputClasses =
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3 text-sm text-[var(--foreground)] outline-none transition-all duration-300 placeholder:text-[var(--muted)] placeholder:opacity-70 hover:border-violet-500/40 focus:border-violet-500 focus:shadow-[0_0_0_4px_rgba(139,92,246,0.12)]";
+
+function Field({
+  label,
+  htmlFor,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <div className="mb-2 flex items-baseline justify-between">
+        <label
+          htmlFor={htmlFor}
+          className="text-xs font-semibold text-[var(--foreground)]"
+        >
+          {label} <span className="text-violet-500">*</span>
+        </label>
+        {hint && (
+          <span className="font-mono text-[10px] text-[var(--muted)]">
+            {hint}
+          </span>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function EmailRow({ email }: { email: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard unavailable — the mailto link still works */
+    }
+  }
+
+  return (
+    <div className="group/row flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 transition-colors hover:border-violet-500/40">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-500 transition-colors group-hover/row:bg-violet-600 group-hover/row:text-white">
+        <Mail size={17} aria-hidden="true" />
+      </span>
+      <a href={`mailto:${email}`} className="min-w-0 flex-1">
+        <span className="block text-[11px] text-[var(--muted)]">Email</span>
+        <span className="block truncate text-sm font-semibold text-[var(--foreground)] transition-colors group-hover/row:text-violet-500">
+          {email}
+        </span>
+      </a>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={copied ? "Email copied" : "Copy email address"}
+        className="relative grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[var(--muted)] transition-colors hover:bg-violet-500/10 hover:text-violet-500"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={copied ? "done" : "copy"}
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.5, opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            {copied ? (
+              <Check
+                size={16}
+                className="text-emerald-500"
+                aria-hidden="true"
+              />
+            ) : (
+              <Copy size={16} aria-hidden="true" />
+            )}
+          </motion.span>
+        </AnimatePresence>
+      </button>
+    </div>
+  );
+}
+
+function InfoRow({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-500/10 text-sky-500">
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[11px] text-[var(--muted)]">{label}</span>
+        <span className="block text-sm font-semibold text-[var(--foreground)]">
+          {value}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/* Clock as an external store: ticks every 30s, value changes once per minute */
+function subscribeClock(onChange: () => void) {
+  const t = setInterval(onChange, 30_000);
+  return () => clearInterval(t);
+}
+const getMinute = () => Math.floor(Date.now() / 60_000); // stable within a minute
+const getServerMinute = () => null; // nothing on the server → no hydration mismatch
+
+/** Live clock in your time zone. */
+function LocalTime({ timeZone }: { timeZone: string }) {
+  const minute = useSyncExternalStore(
+    subscribeClock,
+    getMinute,
+    getServerMinute,
+  );
+
+  if (minute === null) return <span className="opacity-50">—</span>;
+
+  const time = new Intl.DateTimeFormat("en-IN", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(new Date(minute * 60_000));
+
+  return <span>{time} IST</span>;
+}
+
+function SocialLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] bg-[var(--background)] !text-[var(--muted)] transition-colors hover:border-violet-500/60 hover:bg-violet-500 hover:!text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+    >
+      {children}
+    </a>
   );
 }
