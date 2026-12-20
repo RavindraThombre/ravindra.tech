@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowUpRight,
   Briefcase,
@@ -11,15 +11,20 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import {
+  Backdrop,
   blurUp,
   Depth,
+  Dolly,
   ease,
   flipUp,
   Magnetic,
+  RimLight,
   Section,
   stagger,
   TiltCard,
+  useReducedMotion,
   useReveal,
+  type BackdropLayer,
 } from "../MotionKit";
 
 /* ------------------------------------------------------------------ */
@@ -94,6 +99,13 @@ const facts = [
   { label: "Building since", value: "2021" },
 ];
 
+/** Out-of-focus depth around the content. Higher depth = closer to the lens. */
+const backdrop: BackdropLayer[] = [
+  { kind: "beam", depth: 0.25, className: "right-[6%] top-[-6%] h-[70%] w-24" },
+  { kind: "pane", depth: 0.45, className: "right-[-7%] top-[4%] h-60 w-80" },
+  { kind: "pane", depth: 1.3, className: "bottom-[-4%] left-[-9%] h-72 w-96" },
+];
+
 /* ------------------------------------------------------------------ */
 
 export default function AboutSection() {
@@ -106,10 +118,12 @@ export default function AboutSection() {
     target: timelineRef,
     offset: ["start 75%", "end 55%"],
   });
-  const lineFill = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
+  const lineFill = useSpring(scrollYProgress, { stiffness: 55, damping: 20 });
 
   return (
     <Section id="about" className="pb-12 pt-10 sm:pb-16 sm:pt-12">
+      <Backdrop layers={backdrop} />
+
       {/* Hairline divider + ambient glow */}
       <div
         aria-hidden="true"
@@ -169,6 +183,7 @@ export default function AboutSection() {
               max={5}
               className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-violet-500/[0.07]"
             >
+              <RimLight />
               <dl className="grid grid-cols-3 divide-x divide-[var(--border)]">
                 {facts.map((f) => (
                   <Depth key={f.label} z={18} className="px-4 py-4 sm:px-5">
@@ -240,17 +255,11 @@ export default function AboutSection() {
               style={reduce ? undefined : { scaleY: lineFill }}
             />
 
-            {journey.map((entry, i) => {
+            {journey.map((entry) => {
               const Icon = entry.type === "work" ? Briefcase : GraduationCap;
               return (
-                <motion.li
+                <li
                   key={entry.title + entry.org}
-                  variants={flipUp}
-                  initial={reduce ? false : "hidden"}
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.35 }}
-                  transition={{ delay: reduce ? 0 : i * 0.08 }}
-                  style={{ transformOrigin: "50% 0%" }}
                   className="relative pb-6 pl-14 last:pb-0"
                 >
                   {/* Node */}
@@ -270,63 +279,66 @@ export default function AboutSection() {
                     <Icon size={15} aria-hidden="true" />
                   </span>
 
-                  {/* Card — 3D tilt with glare, content lifted in depth */}
-                  <TiltCard
-                    max={6}
-                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-[border-color,box-shadow] duration-300 hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-500/[0.08]"
-                  >
-                    <article className="p-5 sm:p-6">
-                      <Depth
-                        z={14}
-                        className="flex flex-wrap items-center gap-x-3 gap-y-2"
-                      >
-                        {entry.period && (
-                          <span className="font-mono text-xs text-[var(--muted)]">
-                            {entry.period}
-                          </span>
-                        )}
-                        {entry.current && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                            Current
-                          </span>
-                        )}
-                      </Depth>
-
-                      <Depth z={30}>
-                        <h4
-                          className={`${entry.period || entry.current ? "mt-2" : ""} text-base font-semibold text-[var(--foreground)]`}
+                  {/* Card: comes out of depth on scroll, tilts and catches rim light */}
+                  <Dolly turn={14}>
+                    <TiltCard
+                      max={6}
+                      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-[border-color,box-shadow] duration-300 hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-500/[0.08]"
+                    >
+                      <RimLight />
+                      <article className="p-5 sm:p-6">
+                        <Depth
+                          z={14}
+                          className="flex flex-wrap items-center gap-x-3 gap-y-2"
                         >
-                          {entry.title}
-                        </h4>
-                        <p className="text-sm font-medium text-violet-500">
-                          {entry.org}
-                        </p>
-                      </Depth>
-
-                      <Depth z={18}>
-                        <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
-                          {entry.text}
-                        </p>
-                      </Depth>
-
-                      {entry.tags && (
-                        <Depth z={24}>
-                          <ul className="mt-4 flex flex-wrap gap-1.5">
-                            {entry.tags.map((t) => (
-                              <li
-                                key={t}
-                                className="rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 font-mono text-[11px] text-[var(--muted)]"
-                              >
-                                {t}
-                              </li>
-                            ))}
-                          </ul>
+                          {entry.period && (
+                            <span className="font-mono text-xs text-[var(--muted)]">
+                              {entry.period}
+                            </span>
+                          )}
+                          {entry.current && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                              Current
+                            </span>
+                          )}
                         </Depth>
-                      )}
-                    </article>
-                  </TiltCard>
-                </motion.li>
+
+                        <Depth z={30}>
+                          <h4
+                            className={`${entry.period || entry.current ? "mt-2" : ""} text-base font-semibold text-[var(--foreground)]`}
+                          >
+                            {entry.title}
+                          </h4>
+                          <p className="text-sm font-medium text-violet-500">
+                            {entry.org}
+                          </p>
+                        </Depth>
+
+                        <Depth z={18}>
+                          <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
+                            {entry.text}
+                          </p>
+                        </Depth>
+
+                        {entry.tags && (
+                          <Depth z={24}>
+                            <ul className="mt-4 flex flex-wrap gap-1.5">
+                              {entry.tags.map((t) => (
+                                <li
+                                  key={t}
+                                  className="rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 font-mono text-[11px] text-[var(--muted)]"
+                                >
+                                  {t}
+                                </li>
+                              ))}
+                            </ul>
+                          </Depth>
+                        )}
+                      </article>
+                    </TiltCard>
+                  </Dolly>
+                </li>
               );
             })}
           </ol>

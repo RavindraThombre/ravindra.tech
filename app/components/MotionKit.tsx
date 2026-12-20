@@ -7,21 +7,56 @@
  *  <TiltCard>    3D tilt toward the cursor + soft glare highlight
  *  <Depth>       lifts a child off a TiltCard in 3D (translateZ)
  *  <Magnetic>    element that gently pulls toward the cursor (buttons, icons)
+ *  <Dolly>       brings a block out of depth as you scroll to it
+ *  <RimLight>    light on a card's edge that follows the cursor
+ *  <Backdrop>    out-of-focus layers that give a section depth
  *  blurUp / flipUp / stagger   reveal variants for whileInView
  *
  * All effects switch off automatically for prefers-reduced-motion.
  */
 
-import { type MouseEvent, type ReactNode, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
+  type MotionValue,
   type Variants,
 } from "framer-motion";
+
+/* ------------------------------------------------------------------ */
+/*  Reduced motion                                                    */
+/* ------------------------------------------------------------------ */
+
+const REDUCE = "(prefers-reduced-motion: reduce)";
+
+function subscribeReduce(notify: () => void) {
+  const media = window.matchMedia(REDUCE);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+
+/**
+ * Use this instead of framer-motion's hook. It starts with the server's answer,
+ * so visitors with reduced motion do not get a hydration error.
+ */
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReduce,
+    () => window.matchMedia(REDUCE).matches,
+    () => false,
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /*  Variants                                                          */
@@ -103,7 +138,7 @@ export function Section({
     <section
       id={id}
       onMouseMove={onMove}
-      className={`relative isolate scroll-mt-24 overflow-hidden ${className}`}
+      className={`relative isolate scroll-mt-24 overflow-clip ${className}`}
     >
       {!reduce && (
         <motion.div
@@ -243,6 +278,229 @@ export function Magnetic({
       className={`inline-block ${className}`}
     >
       {children}
+    </motion.div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cinematic layer: depth on scroll, rim light, out-of-focus backdrop */
+/* ------------------------------------------------------------------ */
+
+/** 1 normally, 0 for reduced motion. A motion value, so it is safe to hydrate. */
+function useMotionAmount() {
+  const reduce = useReducedMotion();
+  const amount = useMotionValue(1);
+  useEffect(() => {
+    amount.set(reduce ? 0 : 1);
+  }, [amount, reduce]);
+  return amount;
+}
+
+/**
+ * Moves its children out of depth while they scroll into view, with a heavy
+ * spring so it feels like a camera push instead of a pop-in.
+ */
+export function Dolly({
+  children,
+  className = "",
+  depth = 260,
+  turn = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** how far back it starts, in px */
+  depth?: number;
+  /** starting angle to the side, in degrees */
+  turn?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const amount = useMotionAmount();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 100%", "start 62%"],
+  });
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 55,
+    damping: 20,
+    mass: 0.8,
+  });
+  const away = useTransform(() => (1 - smooth.get()) * amount.get());
+
+  const z = useTransform(away, (v) => v * -depth);
+  const y = useTransform(away, (v) => v * 70);
+  const rotateX = useTransform(away, (v) => v * -16);
+  const rotateY = useTransform(away, (v) => v * turn);
+  const opacity = useTransform(away, (v) => 1 - v * 0.8);
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div
+        className="h-full"
+        style={{ transformPerspective: 1200, z, y, rotateX, rotateY, opacity }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Put inside a rounded, bordered card. Nearby cards light up too, because it
+ * follows the cursor across the whole section.
+ */
+export function RimLight({ size = 320 }: { size?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    const area = el?.closest("section");
+    if (!el || !area) return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--rim-x", `${e.clientX - r.left}px`);
+        el.style.setProperty("--rim-y", `${e.clientY - r.top}px`);
+        el.style.opacity = "1";
+      });
+    };
+    const onLeave = () => {
+      cancelAnimationFrame(frame);
+      el.style.opacity = "0";
+    };
+    area.addEventListener("pointermove", onMove, { passive: true });
+    area.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      area.removeEventListener("pointermove", onMove);
+      area.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-px z-10 rounded-[inherit] p-[1.5px] opacity-0 transition-opacity duration-500"
+      style={{
+        background: `radial-gradient(${size}px circle at var(--rim-x, 50%) var(--rim-y, 0%), rgb(167 139 250 / 0.95), rgb(56 189 248 / 0.4) 45%, transparent 72%)`,
+        // keep only the 1.5px ring between the padding box and the border box
+        WebkitMask:
+          "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+        WebkitMaskComposite: "xor",
+        mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+      }}
+    />
+  );
+}
+
+export type BackdropLayer = {
+  /** pane = blurred glass with code on it, beam = tall studio light */
+  kind: "pane" | "beam";
+  /** position and size, e.g. "right-[-4%] top-24 h-64 w-80" */
+  className: string;
+  /** 0.2 = far away, barely moves. 1 and more = close to the lens, moves fast. */
+  depth: number;
+};
+
+/** Decorative depth behind a section. Reacts to scroll and cursor. Desktop only. */
+export function Backdrop({ layers }: { layers: BackdropLayer[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const amount = useMotionAmount();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const scroll = useSpring(scrollYProgress, { stiffness: 50, damping: 20 });
+  const mx = useSpring(0, { stiffness: 28, damping: 14 });
+  const my = useSpring(0, { stiffness: 28, damping: 14 });
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mx.set((e.clientX / window.innerWidth) * 2 - 1);
+      my.set((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [mx, my]);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 hidden overflow-clip lg:block"
+    >
+      {layers.map((layer, i) => (
+        <BackdropItem
+          key={i}
+          layer={layer}
+          scroll={scroll}
+          mx={mx}
+          my={my}
+          amount={amount}
+        />
+      ))}
+    </div>
+  );
+}
+
+const codeBars = [
+  [22, 38, "bg-violet-400"],
+  [34, 46, "bg-sky-400"],
+  [30, 30, "bg-emerald-400"],
+  [24, 50, "bg-violet-400"],
+  [38, 28, "bg-sky-400"],
+] as const;
+
+function BackdropItem({
+  layer,
+  scroll,
+  mx,
+  my,
+  amount,
+}: {
+  layer: BackdropLayer;
+  scroll: MotionValue<number>;
+  mx: MotionValue<number>;
+  my: MotionValue<number>;
+  amount: MotionValue<number>;
+}) {
+  const { kind, depth, className } = layer;
+  const x = useTransform(() => mx.get() * depth * -46 * amount.get());
+  const y = useTransform(
+    () =>
+      ((0.5 - scroll.get()) * depth * 320 + my.get() * depth * -28) *
+      amount.get(),
+  );
+  // the closer to the lens, the softer
+  const blur = 5 + depth * 7;
+
+  return (
+    <motion.div className={`absolute ${className}`} style={{ x, y }}>
+      {kind === "beam" ? (
+        <div className="h-full w-full rounded-full bg-gradient-to-b from-transparent via-violet-500/25 to-transparent blur-2xl dark:via-violet-500/40" />
+      ) : (
+        <div
+          className="flex h-full w-full flex-col justify-center gap-[7%] rounded-3xl border border-violet-400/30 bg-gradient-to-br from-violet-500/10 to-indigo-500/[0.04] px-[12%] opacity-50 [transform:perspective(900px)_rotateY(-18deg)_rotateX(6deg)]"
+          style={{ filter: `blur(${blur}px)` }}
+        >
+          {codeBars.map(([a, b, color], i) => (
+            <div key={i} className="flex h-[5%] gap-[4%]">
+              <span
+                className={`rounded-full opacity-70 ${color}`}
+                style={{ width: `${a}%` }}
+              />
+              <span
+                className="rounded-full bg-[var(--muted)] opacity-30"
+                style={{ width: `${b}%` }}
+              />
+            </div>
+          ))}
+        </div>
+      )}
     </motion.div>
   );
 }
