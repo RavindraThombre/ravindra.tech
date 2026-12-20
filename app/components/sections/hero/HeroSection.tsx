@@ -47,18 +47,34 @@ const css = `
 .hero-grab[data-dragging], .hero-film[data-view="film"] .hero-stage[data-dragging] { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .hero-grab, .hero-film[data-view="film"] .hero-stage { touch-action: pan-y; }
 .hero-headline { font-size: clamp(2.15rem, 4.4vw, 3.6rem); }
-@media ${FILM.query} and (prefers-reduced-motion: no-preference) {
-  .hero-film[data-mode="film"] { height: ${FILM.scrollLength}; }
-  .hero-film[data-mode="film"] .hero-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-  .hero-film[data-mode="film"] .hero-grid { grid-template-columns: 1fr 1fr; }
-  .hero-film[data-mode="film"] .hero-headline { font-size: min(clamp(2.15rem, 4.4vw, 3.6rem), 7vh); }
-}
-@media ${FILM.query} and (prefers-reduced-motion: no-preference) and (max-height: 860px) {
-  .hero-film[data-mode="film"] { --gap: 0.6; }
-}
-@media ${FILM.query} and (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 23/20) {
-  .hero-film[data-mode="film"] .hero-stage { align-items: flex-start; }
-  .hero-film[data-mode="film"] .hero-grid { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: no-preference) {
+  @media ${FILM.query} {
+    .hero-film[data-mode="film"] { height: ${FILM.scrollLength}; }
+    .hero-film[data-mode="film"] .hero-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+    .hero-film[data-mode="film"] .hero-grid { grid-template-columns: 1fr 1fr; }
+    .hero-film[data-mode="film"] .hero-headline { font-size: min(clamp(2.15rem, 4.4vw, 3.6rem), 7vh); }
+  }
+  @media (min-width: 768px) and (min-height: 620px) and (max-height: 860px) {
+    .hero-film[data-mode="film"] { --gap: 0.6; }
+  }
+  /* short laptop windows: everything tighter, so it all fits on one screen */
+  @media (min-width: 960px) and (min-height: 440px) and (max-height: 700px) {
+    .hero-film[data-mode="film"] { --gap: 0.5; }
+    .hero-film[data-mode="film"] .hero-stage { padding-top: 5.25rem; padding-bottom: 0.75rem; }
+    .hero-film[data-mode="film"] .hero-headline { font-size: clamp(1.9rem, 7.4vh, 3rem); }
+    .hero-film[data-mode="film"] .hero-text { font-size: 0.9rem; line-height: 1.6rem; }
+    .hero-film[data-mode="film"] .hero-hint { display: none; }
+    .hero-film[data-mode="film"] .hero-chip { bottom: 1rem; }
+  }
+  /* very short: the orbiting tiles already show the stack */
+  @media (min-width: 960px) and (min-height: 440px) and (max-height: 560px) {
+    .hero-film[data-mode="film"] { --gap: 0.4; }
+    .hero-film[data-mode="film"] .hero-stack { display: none; }
+  }
+  @media (min-width: 768px) and (min-height: 620px) and (max-aspect-ratio: 23/20) {
+    .hero-film[data-mode="film"] .hero-stage { align-items: flex-start; }
+    .hero-film[data-mode="film"] .hero-grid { grid-template-columns: 1fr; }
+  }
 }
 `;
 
@@ -79,11 +95,19 @@ function useMedia(query: string) {
 }
 
 let webgl: boolean | undefined;
+/** True only with a real graphics chip. Drawing 3D on the processor would freeze the page. */
 function hasWebGL() {
   if (webgl === undefined) {
     try {
-      const gl = document.createElement("canvas").getContext("webgl2");
-      webgl = !!gl;
+      const gl = document
+        .createElement("canvas")
+        .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      const chip =
+        gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+      webgl =
+        !!gl &&
+        !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(chip);
       gl?.getExtension("WEBGL_lose_context")?.loseContext();
     } catch {
       webgl = false;
@@ -131,6 +155,7 @@ export default function HeroSection() {
   );
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [start, setStart] = useState(false);
   const [active, setActive] = useState(true);
 
   const view: View =
@@ -189,6 +214,28 @@ export default function HeroSection() {
     () => hint.get() * (1 - ramp(progress.get(), [0.04, 0.14])),
   );
   const captions = useTransform(() => 1 - ramp(progress.get(), captionsOut));
+
+  /* load the 3D code only after the page itself has finished loading */
+  useEffect(() => {
+    let idle = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const begin = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(() => setStart(true), {
+          timeout: 2000,
+        });
+      } else {
+        timer = setTimeout(() => setStart(true), 300); // Safari
+      }
+    };
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
+    return () => {
+      window.removeEventListener("load", begin);
+      if (idle) window.cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
+  }, []);
 
   /* pause rendering while the hero is off-screen */
   useEffect(() => {
@@ -263,7 +310,7 @@ export default function HeroSection() {
   }
 
   const is3D = view === "film" || view === "compact";
-  const canvas = is3D && (
+  const canvas = is3D && start && (
     <div
       className={`h-full w-full transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
     >
@@ -428,7 +475,7 @@ export default function HeroSection() {
                 {/* Supporting copy */}
                 <motion.p
                   variants={item}
-                  className="mt-[calc(1.5rem*var(--gap))] max-w-[34rem] text-[15px] leading-7 text-[var(--muted)] sm:text-base sm:leading-8"
+                  className="hero-text mt-[calc(1.5rem*var(--gap))] max-w-[34rem] text-[15px] leading-7 text-[var(--muted)] sm:text-base sm:leading-8"
                 >
                   Full-stack engineer working across React, Next.js and Spring
                   Boot. I take ideas from interface to API to database — and
@@ -541,7 +588,7 @@ export default function HeroSection() {
                 {/* Stack */}
                 <motion.div
                   variants={item}
-                  className="mt-[calc(2.5rem*var(--gap))]"
+                  className="hero-stack mt-[calc(2.5rem*var(--gap))]"
                 >
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
                     Daily stack
@@ -584,7 +631,7 @@ export default function HeroSection() {
               <motion.ol
                 style={{ opacity: captions }}
                 className="container-width pointer-events-none absolute inset-x-0 top-28 mx-auto
-                space-y-7 landscape:top-1/2 landscape:-translate-y-1/2"
+                space-y-[clamp(0.9rem,3.4vh,1.75rem)] landscape:top-1/2 landscape:-translate-y-1/2"
               >
                 {layers.map((layer, i) => (
                   <Caption
@@ -607,14 +654,14 @@ export default function HeroSection() {
               <motion.p
                 aria-hidden="true"
                 style={{ opacity: hintOpacity }}
-                className="pointer-events-none absolute bottom-12 left-[56%] hidden items-center gap-2 text-xs text-[var(--muted)] lg:flex"
+                className="hero-hint pointer-events-none absolute bottom-12 left-[56%] hidden items-center gap-2 text-xs text-[var(--muted)] xl:flex"
               >
                 <Rotate3d size={14} />
                 Drag to rotate
               </motion.p>
               <motion.div
                 style={chip}
-                className="absolute bottom-8 right-6 lg:right-12"
+                className="hero-chip absolute bottom-8 right-6 lg:right-12"
               >
                 <FeaturedChip />
               </motion.div>

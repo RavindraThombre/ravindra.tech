@@ -279,11 +279,19 @@ export default function Footer() {
 /* ------------------------------------------------------------------ */
 
 let webgl: boolean | undefined;
+/** True only with a real graphics chip. Drawing 3D on the processor would freeze the page. */
 function hasWebGL() {
   if (webgl === undefined) {
     try {
-      const gl = document.createElement("canvas").getContext("webgl2");
-      webgl = !!gl;
+      const gl = document
+        .createElement("canvas")
+        .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      const chip =
+        gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+      webgl =
+        !!gl &&
+        !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(chip);
       gl?.getExtension("WEBGL_lose_context")?.loseContext();
     } catch {
       webgl = false;

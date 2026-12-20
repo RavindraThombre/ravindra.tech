@@ -34,7 +34,7 @@ export const featured = {
   title: "eChhatra",
   meta: "e-learning platform for students and teachers",
   href: "#projects",
-  image: "/projects/echhatra.png", // 16:10 screenshot in /public/projects
+  image: "/projects/echhatra.webp", // 16:10 screenshot in /public/projects
   address: "echhatra.com",
 };
 
@@ -142,8 +142,13 @@ export type Shot = {
 export const FILM = {
   /** Total scroll length of the hero on desktop. */
   scrollLength: "300vh",
-  /** Desktop film runs only when this matches. Otherwise: simple scene. */
-  query: "(min-width: 768px) and (min-height: 620px)",
+  /**
+   * The full 3D film runs when one of these matches. Laptop browser windows
+   * are often only 500 to 600 px high at 100% zoom, so wide screens need little
+   * height. Phones, also in landscape, get the simple scene.
+   */
+  query:
+    "(min-width: 960px) and (min-height: 440px), (min-width: 768px) and (min-height: 620px)",
 
   intro: { duration: 2.5, fromDepth: -7, fromHeight: -0.6 },
   typing: { charsPerSecond: 42, delay: 0.3 },
@@ -156,6 +161,7 @@ export const FILM = {
     layersIn: [0.72, 0.85] as Range,
     windowIn: [0.79, 0.89] as Range,
     chipIn: [0.86, 0.93] as Range,
+    tilesOut: [0.1, 0.24] as Range,
     sceneOut: [0.9, 1] as Range,
   },
 
@@ -168,10 +174,10 @@ export const FILM = {
       {
         at: 0,
         azimuth: -24,
-        distance: 8.9,
+        distance: 9.4,
         height: 2.1,
         look: [0, 0.72, -0.3],
-        shift: 0.245,
+        shift: 0.23,
       },
       {
         at: 0.25,
@@ -236,6 +242,24 @@ export const FILM = {
   /** Smoothing of the scroll itself. Lower stiffness = heavier. */
   scroll: { stiffness: 45, damping: 20, mass: 0.8 },
 
+  /** Plays by itself, without scrolling or a cursor. */
+  auto: {
+    turn: { angle: 0.24, speed: 0.36 }, // slow turn left and right, in radians
+    float: 0.045, // how far it hovers up and down
+    light: 0.5, // speed of the light that sweeps over the metal
+    screen: { code: 9, project: 5.5, fade: 0.45 }, // seconds per screen
+  },
+
+  /** The stack tiles that circle the laptop. */
+  orbit: {
+    size: [0.78, 0.27] as [number, number],
+    center: [0, 1.08, -0.05] as Vec3,
+    radius: [2.2, 2.85] as [number, number],
+    tilt: 1.16,
+    speed: 0.3,
+    accents: ["#38bdf8", "#8b5cf6", "#6366f1", "#34d399", "#22c55e", "#60a5fa"],
+  },
+
   /** Moving the laptop with the cursor. */
   turn: {
     follow: { x: 0.12, y: 0.26 }, // radians the laptop leans toward the cursor
@@ -278,15 +302,14 @@ export const FILM = {
       key: 1.9,
       rim: 26,
       rimCool: 12,
+      sweep: 5,
       strip: 9,
       haze: 0.5,
-      fill: 1.2,
       screenGlow: 1.5,
       ambient: 0.25,
       studio: 1.7,
       shadow: 0.9,
       shadowColor: "#000000",
-      bloom: 0.75,
     },
     light: {
       metal: "#c3c5ce",
@@ -296,20 +319,26 @@ export const FILM = {
       key: 1.6,
       rim: 9,
       rimCool: 5,
+      sweep: 2.5,
       strip: 5,
       haze: 0.2,
-      fill: 1.1,
       screenGlow: 1.4,
       ambient: 0.5,
       studio: 1.3,
       shadow: 0.5,
       shadowColor: "#2b2740",
-      bloom: 0.25,
     },
   },
 
-  post: { bokeh: 2.4, focusRange: 6 },
-  dpr: [1, 1.75] as [number, number],
+  /**
+   * Cost control. The scene is drawn once per frame with no full-screen
+   * effects; blur and glow are painted into textures instead.
+   */
+  quality: {
+    maxPixels: 2_100_000, // about Full HD
+    maxRatio: 1.5,
+    steps: [1, 0.82, 0.68], // used one after another on slow devices
+  },
 };
 
 export type Look = (typeof FILM.look)["dark"];
@@ -320,8 +349,6 @@ export type FilmState = {
   intro: number;
   /** current camera angle in radians */
   azimuth: number;
-  /** point the lens focuses on */
-  focus: Vec3;
 };
 
 /* ---------- small maths helpers ---------- */

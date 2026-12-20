@@ -1,37 +1,18 @@
 "use client";
 
-import {
-  Component,
-  useMemo,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Environment,
   Lightformer,
   PerformanceMonitor,
 } from "@react-three/drei";
-import {
-  Bloom,
-  DepthOfField,
-  EffectComposer,
-  ToneMapping,
-} from "@react-three/postprocessing";
-import {
-  BlendFunction,
-  Effect,
-  ToneMappingMode,
-  type DepthOfFieldEffect,
-} from "postprocessing";
 import { useMotionValue, type MotionValue } from "framer-motion";
 import * as THREE from "three";
 import Atmosphere from "./Atmosphere";
 import CameraRig from "./CameraRig";
 import Laptop from "./Laptop";
+import OrbitTiles from "./OrbitTiles";
 import StackLayers from "./StackLayers";
 import Turntable, { type Drag } from "./Turntable";
 import { FILM, type FilmState, type Look } from "./heroConfig";
@@ -78,11 +59,39 @@ function useIsDark() {
   return dark;
 }
 
+/** Sharp on small screens, but never more pixels than the budget allows. */
+function usePixelRatio() {
+  const read = () => {
+    const area = window.innerWidth * window.innerHeight;
+    const limit = Math.sqrt(FILM.quality.maxPixels / area);
+    return Math.max(
+      0.75,
+      Math.min(window.devicePixelRatio || 1, FILM.quality.maxRatio, limit),
+    );
+  };
+  const [ratio, setRatio] = useState(read);
+  useEffect(() => {
+    const update = () => setRatio(read());
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return ratio;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Scene parts                                                       */
 /* ------------------------------------------------------------------ */
 
 function Studio({ look, dark }: { look: Look; dark: boolean }) {
+  const sweep = useRef<THREE.PointLight>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime * FILM.auto.light;
+    sweep.current?.position.set(
+      Math.sin(t) * 2.6,
+      1.1 + Math.sin(t * 0.7) * 0.4,
+      1.9,
+    );
+  });
   const { violet, indigo, sky } = FILM.colors;
   return (
     <>
@@ -100,6 +109,14 @@ function Studio({ look, dark }: { look: Look; dark: boolean }) {
         intensity={look.rim}
         color={violet}
       />
+      {/* soft light that travels across the laptop */}
+      <pointLight
+        ref={sweep}
+        color={indigo}
+        intensity={look.sweep}
+        distance={5}
+        decay={1.4}
+      />
       {/* second, cooler rim from the other side */}
       <spotLight
         position={[-4.6, 3.2, -4.4]}
@@ -108,12 +125,6 @@ function Studio({ look, dark }: { look: Look; dark: boolean }) {
         decay={0.6}
         intensity={look.rimCool}
         color={sky}
-      />
-      <pointLight
-        position={[-4.5, 1.2, 2.5]}
-        decay={1}
-        intensity={look.fill}
-        color={indigo}
       />
       {/* Reflections from drawn softboxes, so no HDRI file is downloaded */}
       <Environment key={dark ? "dark" : "light"} resolution={256} frames={1}>
@@ -166,63 +177,6 @@ function Studio({ look, dark }: { look: Look; dark: boolean }) {
         />
       </Environment>
     </>
-  );
-}
-
-/**
- * Restores the scene's own transparency. Depth of field and bloom both write an
- * opaque alpha, which would cover the page background with a black box.
- */
-class KeepAlphaEffect extends Effect {
-  constructor() {
-    super(
-      "KeepAlphaEffect",
-      `void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-        outputColor = vec4(inputColor.rgb, texture2D(inputBuffer, uv).a);
-      }`,
-      { blendFunction: BlendFunction.SRC },
-    );
-  }
-}
-
-function Effects({
-  filmRef,
-  look,
-  blur,
-}: {
-  filmRef: RefObject<FilmState>;
-  look: Look;
-  blur: boolean;
-}) {
-  const lens = useRef<DepthOfFieldEffect>(null);
-  const keepAlpha = useMemo(() => new KeepAlphaEffect(), []);
-  useEffect(() => () => keepAlpha.dispose(), [keepAlpha]);
-  useFrame(() => {
-    lens.current?.target?.set(...filmRef.current.focus);
-  });
-  return (
-    <EffectComposer key={blur ? "blur" : "sharp"} multisampling={4}>
-      <>
-        {blur && (
-          <DepthOfField
-            ref={lens}
-            target={[0, 1, 0]}
-            worldFocusRange={FILM.post.focusRange}
-            bokehScale={FILM.post.bokeh}
-            resolutionScale={0.5}
-          />
-        )}
-        <Bloom
-          mipmapBlur
-          intensity={look.bloom}
-          luminanceThreshold={1}
-          luminanceSmoothing={0.15}
-          radius={0.6}
-        />
-        <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-        <primitive object={keepAlpha} dispose={null} />
-      </>
-    </EffectComposer>
   );
 }
 
@@ -283,7 +237,7 @@ export type HeroCanvasProps = {
   drag: Drag;
   /** false while the hero is off-screen: stops rendering completely */
   active: boolean;
-  /** phone version: laptop only, no post-processing */
+  /** phone version: laptop only */
   compact: boolean;
   onReady: () => void;
   onFail: () => void;
@@ -302,14 +256,12 @@ export default function HeroCanvas({
   const progress = compact ? still : scrollProgress;
   const dark = useIsDark();
   const look = dark ? FILM.look.dark : FILM.look.light;
-  const filmRef = useRef<FilmState>({ intro: 0, azimuth: 0, focus: [0, 1, 0] });
+  const filmRef = useRef<FilmState>({ intro: 0, azimuth: 0 });
 
-  // Lens blur is dark-theme only: on a white page it leaves a pale outline.
-  // 0 = full quality, 1 = no depth of field, 2 = no post-processing.
-  // Only ever steps down, and only when the device cannot keep up.
+  // 0 = full sharpness. Each step renders fewer pixels, and it only steps down
+  // when the device cannot hold a steady frame rate.
   const [tier, setTier] = useState(0);
-  const dpr: [number, number] =
-    tier === 0 ? FILM.dpr : [1, tier === 1 ? 1.25 : 1];
+  const dpr = usePixelRatio() * FILM.quality.steps[tier];
 
   return (
     <SceneBoundary onFail={onFail}>
@@ -332,12 +284,18 @@ export default function HeroCanvas({
         }}
       >
         <PerformanceMonitor
-          onDecline={() => setTier((t) => Math.min(2, t + 1))}
+          // [lower, upper] frames per second. 30 fps is fine: some laptops
+          // and phones are locked to it while saving battery.
+          bounds={() => [26, 100]}
+          onDecline={() =>
+            setTier((t) => Math.min(FILM.quality.steps.length - 1, t + 1))
+          }
         >
           <CameraRig progress={progress} filmRef={filmRef} compact={compact} />
           <Studio look={look} dark={dark} />
           <Atmosphere progress={progress} look={look} compact={compact} />
           <Turntable drag={drag}>
+            <OrbitTiles progress={progress} filmRef={filmRef} dark={dark} />
             <Laptop progress={progress} filmRef={filmRef} look={look} />
             {!compact && (
               <StackLayers
@@ -348,9 +306,6 @@ export default function HeroCanvas({
               />
             )}
           </Turntable>
-          {!compact && tier < 2 && (
-            <Effects filmRef={filmRef} look={look} blur={dark && tier === 0} />
-          )}
           <Lifecycle onReady={onReady} onFail={onFail} />
         </PerformanceMonitor>
       </Canvas>

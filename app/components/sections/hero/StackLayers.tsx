@@ -47,14 +47,15 @@ export default function StackLayers({
 }) {
   const root = useRef<THREE.Group>(null);
   const panels = useRef<(THREE.Group | null)[]>([]);
-  const glass = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
+  const glass = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const faces = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const wires = useRef<THREE.InstancedMesh>(null);
   const wireMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const pulses = useRef<THREE.InstancedMesh>(null);
+  const halos = useRef<THREE.InstancedMesh>(null);
   const browser = useRef<THREE.Group>(null);
   const browserFace = useRef<THREE.MeshBasicMaterial>(null);
-  const browserBody = useRef<THREE.MeshPhysicalMaterial>(null);
+  const browserBody = useRef<THREE.MeshStandardMaterial>(null);
 
   // Scratch objects, reused every frame.
   const tmp = useRef({
@@ -168,8 +169,9 @@ export default function StackLayers({
       ramp(p, [layersOut[0] + span * 0.75, layersOut[1] + 0.03]) *
       (1 - ramp(p, [layersIn[0], layersIn[0] + 0.06]));
     if (wireMaterial.current) wireMaterial.current.opacity = 0.4 * flow;
-    if (wires.current && pulses.current) {
+    if (wires.current && pulses.current && halos.current) {
       wires.current.visible = pulses.current.visible = flow > 0.002;
+      halos.current.visible = flow > 0.002;
       if (flow > 0.002) {
         let wire = 0;
         let pulse = 0;
@@ -202,12 +204,15 @@ export default function StackLayers({
               const t = lane === 1 ? 1 - raw : raw;
               const size = Math.sin(raw * Math.PI) * flow;
               m.compose(c.lerpVectors(a, b, t), q, s.set(size, size * 2, size));
-              pulses.current.setMatrixAt(pulse++, m);
+              pulses.current.setMatrixAt(pulse, m);
+              m.compose(c, q, s.setScalar(size));
+              halos.current.setMatrixAt(pulse++, m);
             }
           }
         }
         wires.current.instanceMatrix.needsUpdate = true;
         pulses.current.instanceMatrix.needsUpdate = true;
+        halos.current.instanceMatrix.needsUpdate = true;
       }
     }
 
@@ -233,18 +238,13 @@ export default function StackLayers({
           }}
         >
           <mesh geometry={geometry.panel}>
-            <meshPhysicalMaterial
+            <meshBasicMaterial
               ref={(node) => {
                 glass.current[i] = node;
               }}
               color={look.glass}
               transparent
               opacity={0}
-              metalness={0}
-              roughness={0.12}
-              clearcoat={1}
-              clearcoatRoughness={0.06}
-              envMapIntensity={0.9}
             />
           </mesh>
           <mesh position-z={0.028}>
@@ -282,21 +282,30 @@ export default function StackLayers({
         frustumCulled={false}
       >
         <sphereGeometry args={[0.013, 12, 12]} />
-        {/* brighter than 1 on purpose: this is what the bloom picks up */}
+        <meshBasicMaterial color={dark ? "#efe7ff" : "#6d28d9"} />
+      </instancedMesh>
+      {/* soft glow around every pulse */}
+      <instancedMesh
+        ref={halos}
+        args={[undefined, undefined, PULSES]}
+        frustumCulled={false}
+      >
+        <sphereGeometry args={[0.042, 12, 12]} />
         <meshBasicMaterial
-          color={dark ? [2.6, 1.7, 5] : [0.45, 0.2, 1.3]}
-          toneMapped={false}
+          color={FILM.colors.violet}
+          transparent
+          opacity={0.3}
+          depthWrite={false}
         />
       </instancedMesh>
 
       <group ref={browser} position={FILM.window.position} visible={false}>
         <mesh geometry={geometry.window}>
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             ref={browserBody}
             color={look.metal}
             metalness={0.7}
             roughness={0.35}
-            clearcoat={0.6}
             transparent
             opacity={0}
           />

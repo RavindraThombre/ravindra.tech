@@ -469,6 +469,7 @@ function BackdropItem({
   amount: MotionValue<number>;
 }) {
   const { kind, depth, className } = layer;
+  const reduce = useReducedMotion();
   const x = useTransform(() => mx.get() * depth * -46 * amount.get());
   const y = useTransform(
     () =>
@@ -480,27 +481,48 @@ function BackdropItem({
 
   return (
     <motion.div className={`absolute ${className}`} style={{ x, y }}>
-      {kind === "beam" ? (
-        <div className="h-full w-full rounded-full bg-gradient-to-b from-transparent via-violet-500/25 to-transparent blur-2xl dark:via-violet-500/40" />
-      ) : (
-        <div
-          className="flex h-full w-full flex-col justify-center gap-[7%] rounded-3xl border border-violet-400/30 bg-gradient-to-br from-violet-500/10 to-indigo-500/[0.04] px-[12%] opacity-50 [transform:perspective(900px)_rotateY(-18deg)_rotateX(6deg)]"
-          style={{ filter: `blur(${blur}px)` }}
-        >
-          {codeBars.map(([a, b, color], i) => (
-            <div key={i} className="flex h-[5%] gap-[4%]">
-              <span
-                className={`rounded-full opacity-70 ${color}`}
-                style={{ width: `${a}%` }}
-              />
-              <span
-                className="rounded-full bg-[var(--muted)] opacity-30"
-                style={{ width: `${b}%` }}
-              />
-            </div>
-          ))}
-        </div>
-      )}
+      {/* slow drift, so the background is never completely still */}
+      <motion.div
+        className="h-full w-full"
+        animate={
+          reduce
+            ? undefined
+            : {
+                transform: [
+                  "translate(0px, 0px) rotate(0deg)",
+                  `translate(${18 * depth + 10}px, ${-34 * depth - 14}px) rotate(3deg)`,
+                  "translate(0px, 0px) rotate(0deg)",
+                ],
+              }
+        }
+        transition={{
+          duration: 11 + depth * 4,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      >
+        {kind === "beam" ? (
+          <div className="h-full w-full rounded-full bg-gradient-to-b from-transparent via-violet-500/25 to-transparent blur-2xl dark:via-violet-500/40" />
+        ) : (
+          <div
+            className="flex h-full w-full flex-col justify-center gap-[7%] rounded-3xl border border-violet-400/30 bg-gradient-to-br from-violet-500/10 to-indigo-500/[0.04] px-[12%] opacity-50 [transform:perspective(900px)_rotateY(-18deg)_rotateX(6deg)]"
+            style={{ filter: `blur(${blur}px)` }}
+          >
+            {codeBars.map(([a, b, color], i) => (
+              <div key={i} className="flex h-[5%] gap-[4%]">
+                <span
+                  className={`rounded-full opacity-70 ${color}`}
+                  style={{ width: `${a}%` }}
+                />
+                <span
+                  className="rounded-full bg-[var(--muted)] opacity-30"
+                  style={{ width: `${b}%` }}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </motion.div>
     </motion.div>
   );
 }

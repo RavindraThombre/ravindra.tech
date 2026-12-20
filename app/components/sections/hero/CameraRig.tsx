@@ -116,10 +116,14 @@ export default function CameraRig({
     const aspect = size.width / size.height;
     const portrait = !compact && aspect < 1.15;
     const fit = portrait
-      ? Math.max(1.3, 1.12 / aspect)
+      ? lerp(
+          Math.max(1.4, 1.42 / aspect),
+          Math.max(1.3, 1.2 / aspect),
+          ramp(p, [0.76, 0.92]),
+        )
       : compact
         ? Math.max(1, 1.12 / aspect)
-        : Math.max(1, 1.6 / aspect);
+        : Math.max(1, 1.68 / aspect);
     r.offset.subVectors(r.nextPosition, r.nextLook).multiplyScalar(fit);
     r.nextPosition.addVectors(r.nextLook, r.offset);
 
@@ -157,7 +161,9 @@ export default function CameraRig({
     camera.lookAt(r.look);
 
     /* lens shift: moves the subject aside without distorting it */
-    const down = portrait ? 0.27 * (1 - ramp(p, [0.76, 0.92])) : 0;
+    const down = portrait
+      ? lerp(0.315, 0.27, ramp(p, [0.2, 0.42])) * (1 - ramp(p, [0.76, 0.92]))
+      : 0;
     camera.setViewOffset(
       size.width,
       size.height,
@@ -171,10 +177,6 @@ export default function CameraRig({
       r.position.x - r.look.x,
       r.position.z - r.look.z,
     );
-    state.focus[0] = r.look.x;
-    state.focus[1] = r.look.y;
-    // act 1 focuses on the laptop screen, later on the middle glass layer
-    state.focus[2] = lerp(-0.9, 1.0, ramp(p, [0.28, 0.48]));
   });
 
   return null;

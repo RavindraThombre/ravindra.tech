@@ -272,6 +272,17 @@ export function drawLayer(
   };
 
   ctx.clearRect(0, 0, w, h);
+  // light catching the glass, painted instead of calculated
+  const sheen = ctx.createLinearGradient(0, 0, w, h);
+  const shine = dark ? "170,160,255" : "255,255,255";
+  sheen.addColorStop(0, `rgba(${shine},${dark ? 0.1 : 0.55})`);
+  sheen.addColorStop(0.34, `rgba(${shine},${dark ? 0.02 : 0.15})`);
+  sheen.addColorStop(0.35, `rgba(${shine},0)`);
+  sheen.addColorStop(1, `rgba(${shine},${dark ? 0.05 : 0.2})`);
+  ctx.fillStyle = sheen;
+  ctx.beginPath();
+  ctx.roundRect(4, 4, w - 8, h - 8, 44);
+  ctx.fill();
   ctx.strokeStyle = accent;
   ctx.globalAlpha = 0.75;
   ctx.lineWidth = 4;
@@ -332,6 +343,36 @@ export function drawLayer(
       );
     }
   }
+  texture.needsUpdate = true;
+}
+
+/** One stack tile: coloured dot and name on dark or light glass. */
+export function drawTile(
+  { ctx, texture, w, h }: Surface,
+  name: string,
+  accent: string,
+  dark: boolean,
+) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = dark ? "#14122a" : "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(3, 3, w - 6, h - 6, 46);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.textBaseline = "middle";
+  let size = 62;
+  do ctx.font = `600 ${--size}px ${SANS}`;
+  while (ctx.measureText(name).width > w - 170);
+  const total = 52 + ctx.measureText(name).width;
+  const x = (w - total) / 2;
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(x + 14, h / 2, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = dark ? "#fafafa" : "#18181b";
+  ctx.fillText(name, x + 52, h / 2 + 3);
   texture.needsUpdate = true;
 }
 

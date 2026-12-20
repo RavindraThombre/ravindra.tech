@@ -13,6 +13,7 @@ import * as THREE from "three";
 import {
   FILM,
   clamp01,
+  featured,
   lerp,
   ramp,
   type FilmState,
@@ -25,6 +26,7 @@ import {
   createSlab,
   createSurface,
   drawCode,
+  drawWindow,
   totalChars,
 } from "./heroTextures";
 
@@ -88,7 +90,18 @@ export default function Laptop({
   const shadow =
     useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>(null);
   const pool = useRef<THREE.MeshBasicMaterial>(null);
-  const typing = useRef({ time: 0, chars: -1, caret: false });
+  const typing = useRef({ time: 0, chars: -1, caret: false, project: false });
+  const image = useRef<HTMLImageElement | null>(null);
+
+  // the project screenshot, if there is one in /public
+  useEffect(() => {
+    const picture = new Image();
+    picture.onload = () => (image.current = picture);
+    picture.src = featured.image;
+    return () => {
+      picture.onload = null;
+    };
+  }, []);
 
   const assets = useMemo(() => {
     const brushed = createBrushedTexture();
@@ -152,11 +165,17 @@ export default function Laptop({
       root.current.position.set(
         0,
         lerp(FILM.intro.fromHeight, 0, arrive) +
-          Math.sin(time * 0.7) * 0.008 * arrive -
+          (1 + Math.sin(time * 0.8)) * FILM.auto.float * arrive -
           away * 0.55,
         lerp(FILM.intro.fromDepth, 0, arrive) - away * 0.9,
       );
-      root.current.rotation.y = lerp(-0.7, 0, arrive);
+      const calm = 1 - ramp(p, [0.08, 0.26]); // hands over to the scroll film
+      root.current.rotation.y =
+        lerp(-0.7, 0, arrive) +
+        Math.sin(time * FILM.auto.turn.speed) *
+          FILM.auto.turn.angle *
+          arrive *
+          calm;
       root.current.rotation.x = lerp(0.18, 0, arrive);
     }
 
@@ -174,35 +193,62 @@ export default function Laptop({
     // the screen powers on once the lid is half open, and dims as it comes apart
     const power = ramp(intro, [0.55, 0.95]);
     const apart = ramp(p, FILM.timings.layersOut);
-    screen.current?.color.setScalar(power * lerp(1, 0.16, apart));
     if (glow.current)
       glow.current.intensity = look.screenGlow * power * lerp(1, 0.55, apart);
 
-    // type the code; only redraw when something changed
+    // The screen plays in a loop: code types itself, then the project appears.
     if (power > 0.9) typing.current.time += delta;
-    const t = Math.max(0, typing.current.time - FILM.typing.delay);
-    const chars = Math.round(
-      clamp01((t * FILM.typing.charsPerSecond) / totalChars) * totalChars,
+    const { code, project, fade } = FILM.auto.screen;
+    const t = typing.current.time % (code + project);
+    const onProject = t >= code && p < 0.2;
+    // dip to black around each change, except for the very first start
+    const edge = Math.min(
+      Math.abs(t - code),
+      code + project - t,
+      typing.current.time > code ? t : fade,
     );
+    const dip = p < 0.2 ? clamp01(edge / fade) : 1;
+    screen.current?.color.setScalar(power * dip * lerp(1, 0.16, apart));
+
+    if (apart >= 1) return;
+    if (onProject) {
+      if (!typing.current.project) {
+        typing.current.project = true;
+        const { ctx, texture, w, h } = assets.code;
+        const scale = w / 1500;
+        ctx.save();
+        ctx.scale(scale, scale);
+        drawWindow(
+          { ctx, texture, w: 1500, h: h / scale },
+          look === FILM.look.dark,
+          image.current ?? undefined,
+        );
+        ctx.restore();
+      }
+      return;
+    }
+    const typed =
+      Math.max(0, t - FILM.typing.delay) * FILM.typing.charsPerSecond;
+    const chars =
+      p < 0.2
+        ? Math.round(clamp01(typed / totalChars) * totalChars)
+        : totalChars;
     const caret = chars < totalChars || Math.floor(t * 1.8) % 2 === 0;
-    if (
-      apart < 1 &&
-      (chars !== typing.current.chars || caret !== typing.current.caret)
-    ) {
-      typing.current.chars = chars;
-      typing.current.caret = caret;
+    const last = typing.current;
+    if (last.project || chars !== last.chars || caret !== last.caret) {
+      last.project = false;
+      last.chars = chars;
+      last.caret = caret;
       drawCode(assets.code, chars, caret);
     }
   });
 
   const metal = (
-    <meshPhysicalMaterial
+    <meshStandardMaterial
       color={look.metal}
       metalness={0.92}
       roughness={0.5}
       roughnessMap={assets.brushed}
-      clearcoat={0.15}
-      clearcoatRoughness={0.5}
       envMapIntensity={1.1}
     />
   );
@@ -311,12 +357,7 @@ export default function Laptop({
             geometry={assets.bezel}
             position={[0, LID / 2, LID_THICKNESS / 2 + 0.001]}
           >
-            <meshPhysicalMaterial
-              color="#050508"
-              roughness={0.18}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
-            />
+            <meshStandardMaterial color="#050508" roughness={0.14} />
           </mesh>
           <mesh position={[0, SCREEN_Y, LID_THICKNESS / 2 + 0.006]}>
             <planeGeometry args={SCREEN} />

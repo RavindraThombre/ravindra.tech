@@ -390,12 +390,10 @@ function Word({
         }}
       >
         <mesh geometry={letter.geometry}>
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color={look.metal}
             metalness={0.95}
             roughness={0.26}
-            clearcoat={0.5}
-            clearcoatRoughness={0.2}
             transparent={reflected}
             opacity={reflected ? SCENE.reflection : 1}
           />
@@ -548,7 +546,7 @@ export default function FooterScene({
       <Canvas
         aria-hidden="true"
         style={{ pointerEvents: "none" }}
-        dpr={[1, 1.75]}
+        dpr={[0.8, 1.25]}
         frameloop={active ? "always" : "never"}
         camera={{ fov: SCENE.fov, near: 0.1, far: 40, position: [0, 1, 5] }}
         gl={{
